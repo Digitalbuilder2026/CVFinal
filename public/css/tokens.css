@@ -1,0 +1,173 @@
+/* Design tokens for the Pixel Art & ASCII Art Studio. Owner: Sable (UI designer).
+ * The app consumes ONLY these custom properties; app.css never hard-codes colours, sizes or timings.
+ * Contrast of every text/background pair is listed in docs/design/ui-spec.md (section 10).
+ * Glass opacity (light 0.78, dark 0.82) comes from knowledge example 01/02 and was tested: lower values fail 4.5:1.
+ * Breakpoints cannot be tokens in CSS media queries: phone < 900px single column, >= 900px two columns, >= 600px roomier gutters.
+ * Only :root and media queries appear here (no selectors, no inline styles).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* spacing: 8-pt grid with 4-pt half steps */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --page-max: 1200px;
+  --measure: 68ch;                      /* reading width of how-it-works / resources */
+
+  /* shape: concentric (inner = outer - padding) */
+  --radius-panel: 24px; --radius-card: 16px; --radius-control: 12px; --radius-thumb: 8px; --radius-pill: 999px;
+  --hit-target: 44px;
+  --border-width: 1px;
+
+  /* type: system fonts only, rem so browser text size is honoured */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-large-title: 700 2.125rem/2.5625rem var(--font-ui);   /* 34/41 */
+  --text-title: 600 1.375rem/1.75rem var(--font-ui);           /* 22/28 */
+  --text-headline: 600 1.0625rem/1.375rem var(--font-ui);      /* 17/22 */
+  --text-body: 400 1.0625rem/1.375rem var(--font-ui);          /* 17/22 */
+  --text-reading: 400 1.0625rem/1.625rem var(--font-ui);       /* 17/26 for the content pages */
+  --text-footnote: 400 0.8125rem/1.125rem var(--font-ui);      /* 13/18 */
+  --text-button: 600 1.0625rem/1.375rem var(--font-ui);
+  --weight-selected: 600;
+  /* ASCII art: advance of a monospace glyph is about 0.6em, cell height:width is 2:1 (matches rows = cols*h/w*0.5) */
+  --ascii-advance: 0.6;
+  --ascii-line-height: 1.2;
+  --ascii-min-font: 6px;                /* below this the <pre> scrolls instead of shrinking */
+
+  /* colour: light */
+  --color-bg: #f2f2f7;
+  --bg-gradient: radial-gradient(1200px 800px at 15% -10%, #dbe6ff 0%, transparent 60%),
+                 radial-gradient(1000px 700px at 100% 10%, #f0e1ff 0%, transparent 55%);   /* layer over --color-bg, sits behind glass */
+  --color-surface: #ffffff;             /* solid card / dialog fallback / reduced-transparency surface */
+  --color-text: #1c1c1e;
+  --color-text-2: #48484d;              /* 5.38:1 on worst-case glass */
+  --color-accent: #004ea8;              /* 4.67:1 on worst-case glass; the ONLY accent */
+  --color-accent-hover: #003a80;
+  --color-accent-pressed: #002f69;
+  --color-on-accent: #ffffff;
+  --color-accent-tint: rgb(0 78 168 / 0.08);   /* drag-over / selected row wash */
+  --color-danger: #c4271c;              /* fills only (white label 5.74:1) */
+  --color-danger-hover: #a82016;
+  --color-on-danger: #ffffff;
+  --color-danger-text: #8c1810;         /* error text and destructive text buttons */
+  --color-danger-bg: #fdeceb;
+  --color-success-text: #135a26;
+  --color-focus: #004ea8;               /* focus ring = accent; 3px, offset 2px */
+  --color-control-border: #636366;      /* >= 3:1 boundary of sliders, switches, drop zone, secondary buttons */
+  --color-fill: rgb(120 120 128 / 0.16);       /* secondary button, segmented track, status pill */
+  --color-hover: rgb(120 120 128 / 0.12);
+  --color-pressed: rgb(120 120 128 / 0.20);
+  --color-segment-thumb: #ffffff;
+  --color-thumb: #ffffff;               /* slider and switch knob */
+  --color-divider: rgb(60 60 67 / 0.29);
+  --color-scrim: rgb(0 0 0 / 0.32);
+  --opacity-disabled: 0.4;
+
+  /* image stage (content layer, never glass): neutral, with a checkerboard behind transparent PNG areas */
+  --color-stage: #e5e5ea;
+  --checker-a: #e5e5ea; --checker-b: #f2f2f7; --checker-size: 16px;
+  --ascii-bg: #ffffff; --ascii-fg: #1c1c1e;    /* 16.9:1 */
+
+  /* glass (chrome only) */
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(255 255 255 / 0.65);
+  --glass-highlight: rgb(255 255 255 / 0.55);  /* inset top specular line */
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));   /* use for backdrop-filter and -webkit-backdrop-filter */
+  --glass-fallback-bg: rgb(255 255 255 / 0.94);                              /* @supports not backdrop-filter */
+
+  /* elevation */
+  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.12);
+  --shadow-control: 0 1px 3px rgb(0 0 0 / 0.12);
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.28);
+
+  /* motion: purposeful, short, ease-out; zeroed under prefers-reduced-motion */
+  --motion-fast: 150ms; --motion-base: 250ms; --motion-loop: 1200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --bg-gradient: radial-gradient(1200px 800px at 15% -10%, #1b2a4a 0%, transparent 60%),
+                   radial-gradient(1000px 700px at 100% 10%, #2a1b4a 0%, transparent 55%);
+    --color-surface: #1c1c1e;
+    --color-text: #f5f5f7;
+    --color-text-2: #c7c7cc;            /* 5.68:1 on worst-case glass */
+    --color-accent: #79b8ff;            /* 4.61:1 on worst-case glass */
+    --color-accent-hover: #9ccaff;
+    --color-accent-pressed: #5aa6f0;
+    --color-on-accent: #000000;
+    --color-accent-tint: rgb(121 184 255 / 0.14);
+    --color-danger: #ff6961;
+    --color-danger-hover: #ff8a83;
+    --color-on-danger: #000000;
+    --color-danger-text: #ffb3ab;
+    --color-danger-bg: #3a1513;
+    --color-success-text: #6fdc8c;
+    --color-focus: #79b8ff;
+    --color-control-border: #98989d;
+    --color-fill: rgb(120 120 128 / 0.24);
+    --color-hover: rgb(120 120 128 / 0.16);
+    --color-pressed: rgb(120 120 128 / 0.24);
+    --color-segment-thumb: #636366;
+    --color-thumb: #f5f5f7;
+    --color-divider: rgb(84 84 88 / 0.65);
+    --color-scrim: rgb(0 0 0 / 0.6);
+
+    --color-stage: #1c1c1e;
+    --checker-a: #2c2c2e; --checker-b: #1c1c1e;
+    --ascii-bg: #101012; --ascii-fg: #f5f5f7;   /* 17:1 */
+
+    --glass-bg: rgb(28 28 30 / 0.82);
+    --glass-border: rgb(255 255 255 / 0.14);
+    --glass-highlight: rgb(255 255 255 / 0.10);
+    --glass-fallback-bg: rgb(28 28 30 / 0.96);
+
+    --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+    --shadow-control: 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* Increase contrast: stronger text, solid-ish glass, firm borders */
+@media (prefers-contrast: more) {
+  :root {
+    --color-text-2: #1c1c1e;
+    --glass-bg: rgb(255 255 255 / 0.96);
+    --glass-border: var(--color-control-border);
+    --color-divider: var(--color-control-border);
+    --color-accent: #003a80;
+    --color-focus: #003a80;
+    --border-width: 2px;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --color-text-2: #f5f5f7;
+    --glass-bg: rgb(28 28 30 / 0.97);
+    --color-accent: #9ccaff;
+    --color-focus: #9ccaff;
+  }
+}
+
+/* Reduce transparency: solid panels, no blur */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--color-surface);
+    --glass-fallback-bg: var(--color-surface);
+    --glass-filter: none;
+    --glass-highlight: transparent;
+    --glass-border: var(--color-divider);
+  }
+}
+
+/* Reduce motion: no transitions, no loops; app.css shows static "Processing…" text instead of animation */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms; --motion-base: 0ms; --motion-loop: 0ms;
+  }
+}

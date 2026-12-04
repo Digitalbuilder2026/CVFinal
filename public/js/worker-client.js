@@ -113,7 +113,7 @@ export class CvWorkerClient {
     const ready = { promise, resolve, reject, settled: false, error: null, timer: 0 };
     this.#ready = ready;
     ready.timer = setTimeout(() => this.#loadFailed(ready,
-      `OpenCV did not load within ${Math.round(this.#loadTimeoutMs / 1000)} s. Reload the page.`), this.#loadTimeoutMs);
+      `OpenCV did not load within ${Math.ceil(this.#loadTimeoutMs / 1000)} s. Reload the page.`), this.#loadTimeoutMs);
 
     const worker = new Worker(this.#url); // classic worker: it needs importScripts
     this.#worker = worker;
@@ -216,7 +216,7 @@ export class CvWorkerClient {
 
   #onJobTimeout(job) {
     if (this.#active !== job) return;
-    const secs = Math.round(this.#jobTimeoutMs / 1000);
+    const secs = Math.ceil(this.#jobTimeoutMs / 1000);
     this.#failActive(namedError('TimeoutError', `Processing timed out after ${secs} s. The image engine was restarted; try again.`));
     this.#replaceWorker();
   }

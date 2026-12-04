@@ -130,7 +130,6 @@
 
       // Assign every visible block to its nearest centre (squared RGB distance).
       const q = new Uint8ClampedArray(n * 4); // quantized small image, RGBA
-      const used = new Uint8Array(K);
       for (const i of opaque) {
         let best = 0, bestD = Infinity;
         for (let k = 0; k < K; k++) {
@@ -138,10 +137,8 @@
           const d = dr * dr + dg * dg + db * db;
           if (d < bestD) { bestD = d; best = k; }
         }
-        used[best] = 1;
         q[i * 4] = C[best][0]; q[i * 4 + 1] = C[best][1]; q[i * 4 + 2] = C[best][2]; q[i * 4 + 3] = 255;
       }
-      const paletteRgb = C.filter((_, k) => used[k]);
 
       // ---- 4. Optional outline ----
       if (outline) {
@@ -151,20 +148,25 @@
         cv.cvtColor(smallRgba, gray, cv.COLOR_RGBA2GRAY);
         cv.Canny(gray, edges, 50, 150); // quantized image has clean steps: no blur needed
         // Outline colour: the darkest palette colour, pushed towards black so it reads as a line.
-        let dark = paletteRgb[0];
-        for (const c of paletteRgb) if (luma(c[0], c[1], c[2]) < luma(dark[0], dark[1], dark[2])) dark = c;
+        let dark = C[0];
+        for (const c of C) if (luma(c[0], c[1], c[2]) < luma(dark[0], dark[1], dark[2])) dark = c;
         const oc = dark.map((v) => Math.round(v * 0.35));
         const e = edges.data;
-        let any = false;
         for (let i = 0; i < n; i++) {
-          if (e[i] && A[i]) { q[i * 4] = oc[0]; q[i * 4 + 1] = oc[1]; q[i * 4 + 2] = oc[2]; any = true; }
+          if (e[i] && A[i]) { q[i * 4] = oc[0]; q[i * 4 + 1] = oc[1]; q[i * 4 + 2] = oc[2]; }
         }
-        if (any && !paletteRgb.some((c) => c[0] === oc[0] && c[1] === oc[1] && c[2] === oc[2])) paletteRgb.push(oc);
         gray.delete(); gray = null; edges.delete(); edges = null;
       }
 
-      // Apply block alpha (transparent blocks stay 0,0,0,0).
-      for (let i = 0; i < n; i++) if (!A[i]) q[i * 4] = q[i * 4 + 1] = q[i * 4 + 2] = q[i * 4 + 3] = 0;
+      // Apply block alpha (transparent blocks stay 0,0,0,0) and collect the palette from what is
+      // actually drawn: the outline can cover every block of a (blended edge) colour.
+      const seen = new Map();
+      for (let i = 0; i < n; i++) {
+        if (!A[i]) { q[i * 4] = q[i * 4 + 1] = q[i * 4 + 2] = q[i * 4 + 3] = 0; continue; }
+        const key = (q[i * 4] << 16) | (q[i * 4 + 1] << 8) | q[i * 4 + 2];
+        if (!seen.has(key)) seen.set(key, [q[i * 4], q[i * 4 + 1], q[i * 4 + 2]]);
+      }
+      const finalPalette = [...seen.values()];
 
       // ---- 5. Nearest-neighbour upscale by the integer factor, crop to W x H ----
       if (!smallRgba) smallRgba = new cv.Mat(sh, sw, cv.CV_8UC4);
@@ -176,8 +178,8 @@
       if (BW === W) out.set(bd.subarray(0, W * H * 4));
       else for (let y = 0; y < H; y++) out.set(bd.subarray(y * BW * 4, y * BW * 4 + W * 4), y * W * 4);
 
-      paletteRgb.sort((a, b) => luma(a[0], a[1], a[2]) - luma(b[0], b[1], b[2])); // dark -> light
-      return { rgba: out, width: W, height: H, palette: paletteRgb.map((c) => hex(c[0], c[1], c[2])) };
+      finalPalette.sort((a, b) => luma(a[0], a[1], a[2]) - luma(b[0], b[1], b[2])); // dark -> light
+      return { rgba: out, width: W, height: H, palette: finalPalette.map((c) => hex(c[0], c[1], c[2])) };
     } catch (e) {
       throw toError(cv, e);
     } finally {
