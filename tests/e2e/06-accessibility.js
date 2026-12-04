@@ -44,12 +44,40 @@ const MEASURE = async ({ b64, items }) => {
   });
 };
 
+/** Wait until images are decoded, fonts are ready and the layout of every text box is identical in 3 consecutive frames. */
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].filter((i) => i.src && !i.hidden).map((i) => i.decode().catch(() => {})));
+    const sig = () => [...document.querySelectorAll('body *')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`; }).join('|');
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    let prev = sig(), same = 0;
+    for (let i = 0; i < 60 && same < 3; i++) { await frame(); await new Promise((r) => setTimeout(r, 50)); const now = sig(); same = now === prev ? same + 1 : 0; prev = now; }
+    if (same < 3) throw new Error('layout never settled');
+  });
+}
+
+/**
+ * Measure contrast on rendered pixels. Layout must not move between collecting the text boxes and the screenshot
+ * (a full-page capture under load can race with image decode), so every measurement is checked: boxes are collected
+ * again after the screenshot and the whole measurement is repeated if any box moved. A persistent overlap still fails.
+ */
 async function contrast(page, label, rows, check) {
-  const items = await page.evaluate(COLLECT);
-  await page.evaluate(HIDE);
-  const shot = await page.screenshot({ fullPage: true });
-  await page.evaluate(RESTORE);
-  const res = await page.evaluate(MEASURE, { b64: shot.toString('base64'), items });
+  let items, res, retries = 0;
+  for (; retries < 4; retries++) {
+    await settle(page);
+    items = await page.evaluate(COLLECT);
+    await page.evaluate(HIDE);
+    const shot = await page.screenshot({ fullPage: true });
+    await page.evaluate(RESTORE);
+    const after = await page.evaluate(COLLECT);
+    const moved = items.length !== after.length || items.some((it, i) => Math.abs(it.x - after[i].x) > 1 || Math.abs(it.y - after[i].y) > 1 || Math.abs(it.w - after[i].w) > 1 || Math.abs(it.h - after[i].h) > 1);
+    if (moved) continue;
+    res = await page.evaluate(MEASURE, { b64: shot.toString('base64'), items });
+    break;
+  }
+  if (!res) { check('A11.contrast', `[${label}] layout kept moving during measurement (4 attempts)`, false, 'unstable layout'); return; }
+  if (retries) console.log(`NOTE  [${label}] layout moved during ${retries} measurement attempt(s); re-measured after it settled`);
   const bad = res.filter((r) => { const large = r.size >= 24 || (r.size >= 18.66 && r.bold); return r.ratio < (large ? 3 : 4.5); });
   const real = bad.filter((r) => !r.disabled), dis = bad.filter((r) => r.disabled);
   const min = res.reduce((m, r) => (r.disabled ? m : Math.min(m, r.ratio)), 99);
