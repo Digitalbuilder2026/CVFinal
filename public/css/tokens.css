@@ -68,7 +68,7 @@
   /* image stage (content layer, never glass): neutral, with a checkerboard behind transparent PNG areas */
   --color-stage: #e5e5ea;
   --checker-a: #e5e5ea; --checker-b: #f2f2f7; --checker-size: 16px;
-  --ascii-bg: #ffffff; --ascii-fg: #1c1c1e;    /* 16.9:1 */
+  --ascii-bg: #ffffff; --ascii-fg: #1c1c1e;    /* 17.0:1 */
 
   /* glass (chrome only) */
   --glass-bg: rgb(255 255 255 / 0.78);
@@ -120,7 +120,7 @@
 
     --color-stage: #1c1c1e;
     --checker-a: #2c2c2e; --checker-b: #1c1c1e;
-    --ascii-bg: #101012; --ascii-fg: #f5f5f7;   /* 17:1 */
+    --ascii-bg: #101012; --ascii-fg: #f5f5f7;   /* 17.3:1 */
 
     --glass-bg: rgb(28 28 30 / 0.82);
     --glass-border: rgb(255 255 255 / 0.14);
