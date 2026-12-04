@@ -11,8 +11,11 @@ import {
 
 const MAX_SIDE = 2048;          // long side cap for the engine and for the stored source
 const DECODE_TIMEOUT_MS = 10000;
-const DB_TIMEOUT_MS = 10000;
-const SAVE_TIMEOUT_MS = 10000;
+// Page-side waits on db.js stay above db.js's own 10 s limit, so its TimeoutError/BlockedError picks the copy.
+const DB_TIMEOUT_MS = 15000;
+const SAVE_TIMEOUT_MS = 15000;
+const THUMB_TIMEOUT_MS = 10000;
+const DROP_TITLE = 'Drop a photo or choose a file';
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const app = {
@@ -36,6 +39,7 @@ const app = {
   saveTimer: 0,
   swReg: null,
   reloadRequested: false,
+  jobFailed: false,                     // a job error/timeout alert is showing
 };
 
 const els = new Proxy({}, { get: (t, id) => (t[id] ??= document.getElementById(id.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()))) });
@@ -64,7 +68,8 @@ function initEngine() {
     else if (state === 'ready') {
       hideAlert(els.engineAlert);
       if (prev === 'loading' || prev === 'restarting' || prev === 'error') {
-        if (app.photo && !app.result) setPill('Processing…', 'busy'); else idlePill();
+        if (app.jobFailed) setPill('Needs attention', 'error');
+        else if (app.photo && !app.result) setPill('Processing…', 'busy'); else idlePill();
         els.resultPlaceholder.textContent = 'Processing…';
       }
     } else if (state === 'error') { console.error('[studio] engine:', message); engineFailed(); }
@@ -74,7 +79,7 @@ function initEngine() {
 function engineFailed() {
   app.engine = 'error';
   setPill('Needs attention', 'error');
-  els.resultPlaceholder.textContent = COPY.engineFailed;
+  els.resultPlaceholder.textContent = COPY.engineWaiting;   // full copy lives in the banner only
   showAlert(els.engineAlert, navigator.onLine ? COPY.engineFailed : COPY.engineOffline,
     [{ label: 'Retry', onClick: retryEngine }], 'banner');
 }
@@ -129,6 +134,7 @@ async function decodePhoto(blob) {
 async function loadPhoto(blob, name, from = {}) {
   const seq = ++app.loadSeq;
   hideAlert(els.dropAlert);
+  hideAlert(els.stageAlert);
   setPill('Opening photo…', 'busy');
   let d;
   try {
@@ -139,7 +145,7 @@ async function loadPhoto(blob, name, from = {}) {
     app.photo = { name, imageData: d.imageData, sourceBlob, origW: d.origW, origH: d.origH, resized: d.resized };
   } catch (err) {
     if (seq !== app.loadSeq) return;
-    showAlert(els.dropAlert, friendlyError(err, 'decode'), [{ label: 'Choose photo', onClick: chooseFile }]);
+    showPhotoAlert(friendlyError(err, 'decode'));
     setPill('Needs attention', 'error');
     return;
   }
@@ -156,8 +162,10 @@ async function loadPhoto(blob, name, from = {}) {
   const count = app.projectId ? ` · ${app.renderCount} ${app.renderCount === 1 ? 'render' : 'renders'}` : '';
   els.photoInfo.textContent = `Photo: ${d.origW} × ${d.origH} px${count}`;
   els.resizeNote.textContent = d.resized ? 'Resized to 2048 px on the long side to keep things fast.' : '';
+  const hadFocus = els.dropZone.contains(document.activeElement);
   els.dropZone.hidden = true;
   els.stage.hidden = false;
+  if (hadFocus) els.chooseAnotherBtn.focus();
   document.body.dataset.hasPhoto = 'true';
   markCurrent();
   scheduleRender();
@@ -165,6 +173,7 @@ async function loadPhoto(blob, name, from = {}) {
 
 function clearResult() {
   app.req++;                            // ignore any job still in flight
+  app.jobFailed = false;
   app.result = null;
   if (app.resultUrl) { URL.revokeObjectURL(app.resultUrl); app.resultUrl = null; }
   els.resultImg.hidden = true;
@@ -188,9 +197,7 @@ function handleFiles(files) {
   if (!file) return;
   if (!validFile(file)) {
     console.error('[studio] unsupported file type:', file.type || '(none)', file.name);
-    showAlert(els.dropAlert, COPY.unsupported, [{ label: 'Choose photo', onClick: chooseFile }]);
-    // Keep the alert visible even when a photo is already open.
-    if (app.photo) els.stageAlert.replaceChildren(...els.dropAlert.childNodes);
+    showPhotoAlert(COPY.unsupported);
     return;
   }
   hideAlert(els.stageAlert);
@@ -199,15 +206,24 @@ function handleFiles(files) {
 
 function chooseFile() { els.fileInput.click(); }
 
+/** Show a photo-input error where the user can see it: under the stage once a photo is open, else under the drop zone. */
+function showPhotoAlert(message) {
+  const slot = app.photo ? els.stageAlert : els.dropAlert;
+  hideAlert(els.dropAlert);
+  hideAlert(els.stageAlert);
+  showAlert(slot, message, [{ label: 'Choose photo', onClick: chooseFile }]);
+}
+
 /* ---------- rendering ---------- */
 function scheduleRender() {
   if (!app.photo || !app.client) return;
   const req = ++app.req;
+  app.jobFailed = false;
   const mode = app.mode;
   const settings = { ...app.settings[mode] };
   hideAlert(els.resultAlert);
   if (app.engine === 'loading' || app.engine === 'restarting' || app.engine === 'error') {
-    if (!app.result) els.resultPlaceholder.textContent = app.engine === 'error' ? COPY.engineFailed : COPY.engineWaiting;
+    if (!app.result) els.resultPlaceholder.textContent = COPY.engineWaiting;
   } else setPill('Processing…', 'busy');
   if (!app.result) els.resultPlaceholder.hidden = false;
   app.client.run(mode, app.photo.imageData, settings).then((r) => {
@@ -216,6 +232,7 @@ function scheduleRender() {
   }).catch((err) => {
     if (err.name === 'AbortError' || req !== app.req) return;
     if (err.name === 'LoadError') { console.error('[studio] engine load failed:', err); engineFailed(); return; }
+    app.jobFailed = true;
     setPill('Needs attention', 'error');
     showAlert(els.resultAlert, friendlyError(err, 'job'), [{ label: 'Try again', onClick: scheduleRender }]);
   });
@@ -352,9 +369,13 @@ async function save() {
   try {
     const render = { mode: r.mode, settings: r.settings, blob: r.blob, ms: r.ms };
     let project;
+    if (app.projectId && !(await withTimeout(db.getProject(app.projectId), DB_TIMEOUT_MS, 'check project'))) {
+      app.projectId = null;             // deleted in another tab: save as a new project
+      app.renderCount = 0;
+    }
     if (app.projectId) project = { id: app.projectId };
     else {
-      const thumbBlob = await withTimeout(makeThumb(app.photo.sourceBlob), SAVE_TIMEOUT_MS, 'thumbnail');
+      const thumbBlob = await withTimeout(makeThumb(app.photo.sourceBlob), THUMB_TIMEOUT_MS, 'thumbnail');
       project = { name: app.photo.name, sourceBlob: app.photo.sourceBlob, thumbBlob,
         width: app.photo.imageData.width, height: app.photo.imageData.height };
     }
@@ -369,7 +390,7 @@ async function save() {
   } catch (err) {
     const msg = friendlyError(err, 'save');
     const actions = err.name === 'QuotaExceededError'
-      ? [{ label: 'Open gallery', onClick: () => els.galleryTitle.focus() }]
+      ? [{ label: 'Export this render', onClick: exportFile }, { label: 'Open gallery', onClick: () => els.galleryTitle.focus() }]
       : [{ label: 'Retry', onClick: save }];
     showAlert(els.saveAlert, msg, actions);
     setPill('Needs attention', 'error');
@@ -553,7 +574,7 @@ async function confirmDelete() {
     const target = nextId && els.galleryList.querySelector(`li[data-id="${CSS.escape(nextId)}"] .card-open`);
     (target || els.chooseBtn.offsetParent && els.chooseBtn || els.emptyChooseBtn).focus();
   } catch (err) {
-    showAlert(els.deleteAlert, friendlyError(err, 'db'));
+    showAlert(els.deleteAlert, friendlyError(err, 'delete'), [{ label: 'Retry', onClick: confirmDelete }]);
   } finally {
     els.deleteConfirm.disabled = false;
     els.deleteConfirm.textContent = 'Delete';
@@ -581,6 +602,8 @@ async function openSettings() {
 }
 
 async function doReset() {
+  clearTimeout(app.saveTimer);          // a pending settings write must not recreate the DB mid-reset
+  app.dbReady = false;
   const btns = [els.resetExport, els.resetCancel, els.resetConfirm];
   btns.forEach((b) => { b.disabled = true; });
   els.resetProgress.hidden = false;
@@ -594,6 +617,7 @@ async function doReset() {
     })(), DB_TIMEOUT_MS + 2000, 'reset');
     location.reload();
   } catch (err) {
+    app.dbReady = true;
     els.resetProgress.hidden = true;
     btns.forEach((b) => { b.disabled = false; });
     showAlert(els.resetAlert, friendlyError(err, 'reset'));
@@ -639,9 +663,14 @@ function wire() {
 
   // Drag and drop on the zone and on the whole stage (the picker button is the keyboard route).
   for (const zone of [els.dropZone, els.stage]) {
-    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-dragover'); });
-    zone.addEventListener('dragleave', (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('is-dragover'); });
-    zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('is-dragover'); handleFiles(e.dataTransfer?.files); });
+    const dragEnd = () => { zone.classList.remove('is-dragover'); els.dropTitle.textContent = DROP_TITLE; };
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('is-dragover');
+      if (zone === els.dropZone) els.dropTitle.textContent = 'Drop to open';   // text, not colour alone
+    });
+    zone.addEventListener('dragleave', (e) => { if (!zone.contains(e.relatedTarget)) dragEnd(); });
+    zone.addEventListener('drop', (e) => { e.preventDefault(); dragEnd(); handleFiles(e.dataTransfer?.files); });
   }
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => e.preventDefault());
@@ -671,7 +700,11 @@ function wire() {
     els.resetCancel.focus();
   });
   els.resetCancel.addEventListener('click', () => closeDialog(els.resetDialog, els.settingsBtn));
-  els.resetExport.addEventListener('click', () => { closeDialog(els.resetDialog, els.galleryTitle); els.galleryTitle.focus(); });
+  els.resetExport.addEventListener('click', () => {
+    closeDialog(els.resetDialog, els.galleryTitle);
+    els.galleryTitle.focus();
+    setPill('Export your art from the gallery, then reset.', 'idle');
+  });
   els.resetConfirm.addEventListener('click', doReset);
   // Escape closes natively; give focus back to the opener (Settings gear for both settings and reset).
   els.settingsDialog.addEventListener('close', () => { if (!els.resetDialog.open) els.settingsBtn.focus(); });
@@ -679,6 +712,7 @@ function wire() {
 
   window.addEventListener('online', onConnectivity);
   window.addEventListener('offline', onConnectivity);
+  db.onDbBlocked(() => showAlert(els.dbBanner, COPY.dbBlocked, [{ label: 'Retry', onClick: initDb }], 'banner'));
   db.onDbVersionChange(() => {
     app.dbReady = false;
     showAlert(els.dbBanner, COPY.dbChanged, [{ label: 'Reload', onClick: () => location.reload() }], 'banner');

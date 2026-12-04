@@ -34,3 +34,5 @@ Who did what and every hand-off, in order. Juno (orchestrator) planned the waves
 - Juno → Theo: fix list from Wren (1–5, 10, 11) and Archie (1, 2, 5, 8; 3 follows from 2), plus onDbBlocked wiring.
 - Sable → Juno (review of Theo's CSS/markup): APPROVE WITH FIXES. must-fix: ASCII clipped (100cqw ignores the pre padding); dialog column-reverse breaks tab order on phones. should-fix: sticky stage column hides tall results; result frame height ≠ original for ASCII. nits: slider thumb offset, caption spacing, no-op rule, safe-area right, Settings copy. Sable updates ui-spec §2 (her file).
 - Juno → Theo: Sable's S1–S5, S7, S9, S10, S11 added to the fix round (S6, S8 skipped).
+- Theo → Juno (fix round): all Wren (W1–W5, W10–W12), Archie (A1, A2, A5, A8, onDbBlocked) and Sable (S1–S5, S7, S9–S11) fixes applied. Local check with the user's portrait clean (pixel 80 ms, ascii 6 ms; save/reload/reopen/delete OK; 0 console errors, 0 CSP violations). Open: ASCII fit at 1280 px overflows by 3 px because of the 6 px minimum font; at 375 px the pre scrolls by design (page never overflows).
+- Juno → Sable: lower --ascii-min-font to 5px (token change, hers).

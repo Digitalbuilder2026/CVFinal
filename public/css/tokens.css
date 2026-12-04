@@ -34,7 +34,7 @@
   /* ASCII art: advance of a monospace glyph is about 0.6em, cell height:width is 2:1 (matches rows = cols*h/w*0.5) */
   --ascii-advance: 0.6;
   --ascii-line-height: 1.2;
-  --ascii-min-font: 6px;                /* below this the <pre> scrolls instead of shrinking */
+  --ascii-min-font: 5px;                /* below this the <pre> scrolls instead of shrinking */
 
   /* colour: light */
   --color-bg: #f2f2f7;

@@ -22,6 +22,7 @@ export const COPY = {
   dbFailed: "Your library couldn't be opened. Reload the page, or use Reset app data in Settings.",
   saveFailed: "Couldn't save. Try again.",
   quota: 'Storage is full. Delete projects or export your art to make room.',
+  deleteFailed: "Couldn't delete. Try again.",
   resetFailed: "Couldn't reset. Close other tabs and try again.",
   copyFailed: "Couldn't copy. Select the text and copy it yourself.",
   downloadFailed: 'Your browser blocked the download. Allow downloads for this site and try again.',
@@ -52,7 +53,7 @@ export function withTimeout(promise, ms, label = 'operation') {
 
 /**
  * Map any error to one of Wren's short messages. The raw message is logged, never shown.
- * @param {Error} err @param {'job'|'db'|'save'|'decode'|'reset'} where
+ * @param {Error} err @param {'job'|'db'|'save'|'decode'|'reset'|'delete'} where
  * @returns {string}
  */
 export function friendlyError(err, where) {
@@ -63,6 +64,7 @@ export function friendlyError(err, where) {
   if (where === 'decode') return COPY.decodeFail;
   if (where === 'save') return COPY.saveFailed;
   if (where === 'reset') return COPY.resetFailed;
+  if (where === 'delete') return COPY.deleteFailed;
   if (name === 'BlockedError') return COPY.dbBlocked;
   if (name === 'TimeoutError') return COPY.dbTimeout;
   return COPY.dbFailed;
