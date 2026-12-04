@@ -122,3 +122,10 @@ No must-fix items. Owners follow the ownership map in CLAUDE.md.
 4. Native radio groups put only the checked radio in the Tab order; a "Tab reaches every control" test must use arrow keys for the others.
 
 — Vera, QA & test engineer
+
+## Addendum: final gate (added by Juno, orchestrator)
+- F1 (switch rows below 44 px) fixed by Theo (`app.css`, `min-block-size: var(--hit-target)`); F4 (unguarded `reg.waiting`) fixed by Theo (`main.js`).
+- A one-off dark-mode contrast sample (1.04, "Result" caption measured over image pixels) was root-caused by Vera as a test timing race (screenshot taken before layout and image decode settled; a frame-by-frame trace showed no real overlap, minimum gap +8 px). `tests/e2e/06-accessibility.js` now waits for fonts, decode and a stable layout, and re-measures if boxes move.
+- Final runs of `node tests/run-all.js`: **13/13 suites, twice** (db 21/21, worker 29/29, pipelines 48/48, asset sizes OK, e2e 63/63, 19/19, 10/10, 7/7, 23/23, 35/35, 50/50, 11/11, 6/6).
+- Still open (should-fix, not blocking): F2, ASCII font size at laptop widths. Still required after deploy: the docs/04 §5 smoke test on the Netlify URL.
+- Decision: **GO**.

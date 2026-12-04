@@ -44,3 +44,6 @@ Who did what and every hand-off, in order. Juno (orchestrator) planned the waves
 - Juno → Theo: F1 (touch targets) + F4 (guard reg?.waiting). F2 accepted as designed; F3, F5 accepted per Wren's decisions.
 - Theo → Juno: F1 (switch rows ≥ var(--hit-target)) and F4 (guarded SW registration) fixed; his run of tests/run-all.js: 13/13.
 - Juno independent gate run: 12/13; one dark-mode contrast sample failed (the "Result" caption measured against image pixels, 1.04), then 3/3 passes when re-run alone. Juno → Vera: root-cause it (layout overlap vs. screenshot timing) before the push.
+- Vera → Juno: root cause (b), a test timing race; 06-accessibility.js hardened (waits for fonts/decode/stable layout, re-measures if boxes move). Frame trace: no product overlap (minimum gap +8 px). tests/run-all.js twice: 13/13 both.
+- Juno final gate: QA 13/13 (twice), validate_agents.py OK, claude plugin validate agents/skills OK, asset sizes OK, netlify.toml parses (publish=public, command=""), knowledge examples 18/18 (Quill's run; no knowledge changes since). Decision: GO → push to main.
+- Open after deploy: docs/04 §5 smoke test on the Netlify URL (Dash + Vera); F2 ASCII legibility at laptop widths (should-fix, Sable + Theo).

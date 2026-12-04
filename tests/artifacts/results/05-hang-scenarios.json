@@ -1,0 +1,140 @@
+[
+ {
+  "id": "H3.copy",
+  "desc": "OpenCV 404: readable error shown with Retry button",
+  "pass": true,
+  "evidence": "! |  | The image engine couldn't load. Check your connection and try again. |  | Retry"
+ },
+ {
+  "id": "H3.raw",
+  "desc": "OpenCV 404: no raw error text (404 / HTTP / Error:) on screen",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H3.noSpinner",
+  "desc": "OpenCV 404: no endless \"Processing…\" after a photo is added",
+  "pass": true,
+  "evidence": "Waiting for the image engine…"
+ },
+ {
+  "id": "H3.retry",
+  "desc": "OpenCV 404: Retry after the file is back -> engine ready and photo renders",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H4.setup",
+  "desc": "test hook: first worker patched to swallow pixel jobs",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H4.timeout",
+  "desc": "stuck job ends in a readable timeout message within ~20 s (not endless)",
+  "pass": true,
+  "evidence": "20.3 s: ! |  | This photo took too long to process, so we restarted the image engine. Try a smaller photo or fewer colours. |  | Try again"
+ },
+ {
+  "id": "H4.raw",
+  "desc": "timeout: no raw error text on screen",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H4.next",
+  "desc": "timeout: offers \"Try again\"",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H4.recover",
+  "desc": "after the restart the next job succeeds (new worker)",
+  "pass": true,
+  "evidence": "workers created: 2"
+ },
+ {
+  "id": "IN.type",
+  "desc": "wrong file type: friendly message",
+  "pass": true,
+  "evidence": "!\n\nThat file isn't a photo we can open. Choose a JPG, PNG or WebP photo.\n\nChoose photo"
+ },
+ {
+  "id": "IN.corrupt",
+  "desc": "corrupt PNG: friendly message + next step, pill not stuck",
+  "pass": true,
+  "evidence": "! |  | We couldn't read that photo. It may be damaged or too large. Try a smaller copy. |  | Choose photo"
+ },
+ {
+  "id": "IN.recover",
+  "desc": "a good photo works after a bad one",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H6.upgrade",
+  "desc": "second tab upgrades the DB while tab A is open: not blocked (A closed its connection)",
+  "pass": true,
+  "evidence": "{\"ok\":true,\"blocked\":false}"
+ },
+ {
+  "id": "H6.banner",
+  "desc": "tab A shows \"updated in another tab\" with Reload",
+  "pass": true,
+  "evidence": "! |  | The studio was updated in another tab. Reload this page to continue. |  | Reload"
+ },
+ {
+  "id": "H6.newer",
+  "desc": "tab A reload against a NEWER DB version: readable copy, not an endless \"Opening your library…\"",
+  "pass": true,
+  "evidence": "! |  | Your library couldn't be opened. Reload the page, or use Reset app data in Settings. |  | Retry"
+ },
+ {
+  "id": "H6.blockedReset",
+  "desc": "Reset blocked by another tab: readable message within the timeout",
+  "pass": true,
+  "evidence": "10.0 s: !\n\nCouldn't reset. Close other tabs and try again."
+ },
+ {
+  "id": "H6.resetUi",
+  "desc": "blocked reset leaves the dialog usable (buttons enabled again)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "H8.real",
+  "desc": "CDP quota override (1 byte) -> real QuotaExceededError -> \"Storage is full\" copy",
+  "pass": true,
+  "evidence": "! |  | Storage is full. Delete projects or export your art to make room. |  | Export this render | Open gallery"
+ },
+ {
+  "id": "H8.export",
+  "desc": "quota: \"Export this render\" offered",
+  "pass": true,
+  "evidence": "! |  | Storage is full. Delete projects or export your art to make room. |  | Export this render | Open gallery"
+ },
+ {
+  "id": "H8.stub",
+  "desc": "stubbed QuotaExceededError on save -> friendly \"Storage is full\" copy",
+  "pass": true,
+  "evidence": "! |  | Storage is full. Delete projects or export your art to make room. |  | Export this render | Open gallery"
+ },
+ {
+  "id": "H8.exportOffer",
+  "desc": "quota error offers \"Export this render\" and it downloads a PNG",
+  "pass": true,
+  "evidence": "! |  | Storage is full. Delete projects or export your art to make room. |  | Export this render | Open gallery"
+ },
+ {
+  "id": "H8.download",
+  "desc": "Export from the quota alert downloads a file",
+  "pass": true,
+  "evidence": "user-sample-portrait-pixel.png"
+ },
+ {
+  "id": "H8.ui",
+  "desc": "Save button usable again (not stuck on \"Saving…\")",
+  "pass": true,
+  "evidence": ""
+ }
+]
