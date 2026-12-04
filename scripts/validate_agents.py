@@ -73,6 +73,17 @@ for line in ROSTER.read_text(encoding="utf-8").splitlines():
         roster[current] = [s.strip() for s in m.group(1).split(",")]
         current = None
 
+# docs/agent-brains.md: | `agent` | **Name** | `model` | ...
+brains = {}
+BRAINS_DOC = ROOT / "docs" / "agent-brains.md"
+if BRAINS_DOC.exists():
+    for line in BRAINS_DOC.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\| `([a-z0-9-]+)` \| \*\*([^*]+)\*\* \| `([a-z]+)` \|", line)
+        if m:
+            brains[m.group(1)] = {"name": m.group(2), "model": m.group(3)}
+else:
+    errors.append("docs/agent-brains.md is missing")
+
 # Agents
 seen = set()
 for f in sorted(AGENTS.glob("*.md")):
@@ -112,6 +123,21 @@ for f in sorted(AGENTS.glob("*.md")):
             if "http" not in note.read_text(encoding="utf-8"):
                 errors.append(f"{note}: reference note has no source link")
 
+    # Brain and personality: model: field, a "Who you are" section, and a matching row in docs/agent-brains.md.
+    model = d.get("model")
+    if model not in ("opus", "sonnet", "haiku"):
+        errors.append(f"{f}: model must be opus, sonnet or haiku (got {model!r})")
+    if "## Who you are" not in body:
+        errors.append(f"{f}: needs a `## Who you are` section (name and personality)")
+    row = brains.get(name)
+    if not row:
+        errors.append(f"{f}: no row for `{name}` in docs/agent-brains.md")
+    else:
+        if row["model"] != model:
+            errors.append(f"{f}: model `{model}` differs from docs/agent-brains.md (`{row['model']}`)")
+        if f"Your name is **{row['name']}**" not in body:
+            errors.append(f"{f}: name in docs/agent-brains.md is {row['name']}, not found in the file")
+
 for missing in sorted(set(roster) - seen):
     errors.append(f"roster agent `{missing}` has no file in .claude/agents/")
 unused = skill_names - {s for f in AGENTS.glob('*.md') for s in (frontmatter(f).get('skills') or [])}
@@ -121,4 +147,4 @@ for s in sorted(unused):
 if errors:
     print("\n".join("ERROR " + e for e in errors))
     sys.exit(1)
-print(f"OK: {len(seen)} agents, {len(skill_names)} skills, all wired and matching docs/expert-roster.md")
+print(f"OK: {len(seen)} agents, {len(skill_names)} skills, all wired and matching docs/expert-roster.md and docs/agent-brains.md")

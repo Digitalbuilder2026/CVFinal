@@ -14,6 +14,8 @@ This roster lists every agent needed to **design, build, test and deploy** the a
 
 ## 1. The team at a glance
 
+Each agent's first name, personality and model (`opus`, `sonnet` or `haiku`) are in [agent-brains.md](agent-brains.md).
+
 | # | Agent (slug) | Persona | Required? | Phase(s) | Primary research doc |
 |---|---|---|---|---|---|
 | 1 | `orchestrator` | — | **Required** | All | [README.md](README.md) |

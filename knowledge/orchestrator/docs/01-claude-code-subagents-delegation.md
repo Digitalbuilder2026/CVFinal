@@ -22,3 +22,9 @@
 ## Running one explicitly
 - "**Run the whole session as a subagent.** Pass `--agent <name>` to start a session where the main thread itself takes on that subagent's tool restrictions and model."
 - Subagents "can still discover and invoke project, user, and plugin skills through the Skill tool," besides the preloaded ones.
+
+## Which model each expert runs on
+**Source:** Claude Code docs, *Choose a model*: https://code.claude.com/docs/en/sub-agents#choose-a-model
+- "When more than one source sets a model, Claude Code uses the first in this order: 1. The per-invocation `model` parameter … 2. The `model` field in the subagent's definition … 3. The `CLAUDE_CODE_SUBAGENT_MODEL` environment variable 4. The main conversation's model."
+- Every agent file sets `model:` (see `docs/agent-brains.md`). **Don't pass `model` on the Agent call**, or you override that choice.
+- "To check which model a subagent is running on, run `/tasks`."

@@ -9,20 +9,20 @@ Read `docs/README.md` first. Its **Decisions the build team must follow** are fi
 
 ## The team
 
-A team of 10 project subagents (`.claude/agents/`) builds the app. Each one has its project skills (`.claude/skills/`) preloaded through the `skills:` field. The full roster and skills matrix is in `docs/expert-roster.md`.
+A team of 10 project subagents (`.claude/agents/`) builds the app. Each one has its project skills (`.claude/skills/`) preloaded through the `skills:` field. The full roster and skills matrix is in `docs/expert-roster.md`. Each agent's model (`model:` field), first name and personality are listed in `docs/agent-brains.md`.
 
-| Agent | Persona / role | Owns |
-|---|---|---|
-| `orchestrator` | Project lead. Runs the team | Plan, phase gates, pushes to `main` |
-| `meta-agent` | Team architect | `.claude/agents/`, `.claude/skills/`, `docs/expert-roster.md`, `scripts/validate_agents.py` |
-| `opencv-js-expert` | Computer-vision engineer | `public/js/pipelines/` (pixel, ASCII, auto-crop) |
-| `wasm-expert` | WebAssembly & performance | `public/js/cv-worker.js`, `public/js/worker-client.js`, worker protocol |
-| `indexeddb-expert` | Storage engineer | `public/js/db.js`, storage API |
-| `ui-designer-apple-liquid-glass` | **Sable**, visual UI (Liquid Glass) | `public/css/tokens.css`, `docs/design/ui-spec.md` |
-| `ux-designer-apple-hig` | **Wren**, UX (Apple HIG) | `docs/design/ux-spec.md` |
-| `frontend-engineer` | Front-end integrator | `public/index.html`, `public/css/app.css`, `public/js/main.js`, `public/js/ui.js` |
-| `qa-test-engineer` | Quality gate | `tests/`, `docs/qa-report.md` |
-| `netlify-deploy-engineer` | Deploy & offline | `netlify.toml`, `public/vendor/opencv-4.13.0.js.gz`, `public/sw.js` |
+| Agent | Name / role | Model | Owns |
+|---|---|---|---|
+| `orchestrator` | **Juno**, project lead. Runs the team | `opus` | Plan, phase gates, pushes to `main` |
+| `meta-agent` | **Quill**, team architect | `sonnet` | `.claude/agents/`, `.claude/skills/`, `docs/expert-roster.md`, `scripts/validate_agents.py` |
+| `opencv-js-expert` | **Iris**, computer-vision engineer | `opus` | `public/js/pipelines/` (pixel, ASCII, auto-crop) |
+| `wasm-expert` | **Rook**, WebAssembly & performance | `opus` | `public/js/cv-worker.js`, `public/js/worker-client.js`, worker protocol |
+| `indexeddb-expert` | **Archie**, storage engineer | `sonnet` | `public/js/db.js`, storage API |
+| `ui-designer-apple-liquid-glass` | **Sable**, visual UI (Liquid Glass) | `sonnet` | `public/css/tokens.css`, `docs/design/ui-spec.md` |
+| `ux-designer-apple-hig` | **Wren**, UX (Apple HIG) | `sonnet` | `docs/design/ux-spec.md` |
+| `frontend-engineer` | **Theo**, front-end integrator | `sonnet` | `public/index.html`, `public/css/app.css`, `public/js/main.js`, `public/js/ui.js` |
+| `qa-test-engineer` | **Vera**, quality gate | `sonnet` | `tests/`, `docs/qa-report.md` |
+| `netlify-deploy-engineer` | **Dash**, deploy & offline | `haiku` | `netlify.toml`, `public/vendor/opencv-4.13.0.js.gz`, `public/sw.js` |
 
 Agents edit only the files they own. A shared file is changed only through a request routed by the orchestrator.
 
