@@ -87,9 +87,10 @@ Fallbacks, if the gzip route ever fails:
   [headers.values]
     Cache-Control = "no-cache"
 
-# Only needed if a separate custom .wasm file is added (doc 02 §4)
+# Only needed if a separate custom .wasm file is added (doc 02 §4). Shipped pattern: "/*.wasm"
+# ("Wildcards (*) can be used at any place inside of a path segment": Netlify Custom headers)
 [[headers]]
-  for = "/wasm/*"
+  for = "/*.wasm"
   [headers.values]
     Content-Type = "application/wasm"
 ```

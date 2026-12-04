@@ -18,9 +18,9 @@ From MDN and the course deck (slide 8, "A Database Hiding in Your Browser"):
 
 | Object store | keyPath | Indexes | Contents |
 |---|---|---|---|
-| `projects` | `id` (autoIncrement) | `by_createdAt` (`createdAt`), `by_mode` (`mode`) | `{ id, name, mode: 'pixel'\|'ascii', createdAt, updatedAt, originalBlob, originalW, originalH, thumbBlob }` |
-| `renders` | `id` (autoIncrement) | `by_projectId` (`projectId`), `by_createdAt` | `{ id, projectId, createdAt, settings, outputBlob?` (PNG) `, outputText?` (ASCII) `, ms }`. This store is the **history** of every saved render. |
-| `settings` | `key` | none | `{ key: 'defaults', value: { mode, blockW, colors, outline, asciiCols, ramp, invert } }`, `{ key: 'ui', value: {...} }` |
+| `projects` | `id` (UUID string, `crypto.randomUUID()`) | `updatedAt` | `{ id, name, createdAt, updatedAt, sourceBlob, thumbBlob, width, height }` |
+| `renders` | `id` (UUID string) | `projectId` | `{ id, projectId, mode: 'pixel'\|'ascii', settings, blob` (PNG or text/plain Blob) `, ms, createdAt }`. This store is the **history** of every saved render. |
+| `settings` | `key` | none | one record `{ key: 'app', value: { mode, pixel: { pixelSize, colors, outline }, ascii: { columns, invert } }, updatedAt }` |
 
 Design rules:
 - Store **Blobs, never `cv.Mat`** (Mats live in Wasm memory and can't be structured-cloned), and never base64 strings.
@@ -45,15 +45,13 @@ function openDB() {
     req.onupgradeneeded = (e) => {
       const db = req.result, tx = req.transaction;
       if (e.oldVersion < 1) {
-        const p = db.createObjectStore('projects', { keyPath: 'id', autoIncrement: true });
-        p.createIndex('by_createdAt', 'createdAt');
-        p.createIndex('by_mode', 'mode');
-        const r = db.createObjectStore('renders', { keyPath: 'id', autoIncrement: true });
-        r.createIndex('by_projectId', 'projectId');
-        r.createIndex('by_createdAt', 'createdAt');
+        const p = db.createObjectStore('projects', { keyPath: 'id' });   // ids: crypto.randomUUID()
+        p.createIndex('updatedAt', 'updatedAt');
+        const r = db.createObjectStore('renders', { keyPath: 'id' });
+        r.createIndex('projectId', 'projectId');
         db.createObjectStore('settings', { keyPath: 'key' });
       }
-      // if (e.oldVersion < 2) { tx.objectStore('renders').createIndex('by_mode', 'mode'); }
+      // if (e.oldVersion < 2) { tx.objectStore('renders').createIndex('mode', 'mode'); }
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -104,7 +102,7 @@ function listProjects(db, limit = 50) {
   return new Promise((resolve, reject) => {
     const out = [];
     const req = db.transaction('projects').objectStore('projects')
-      .index('by_createdAt').openCursor(null, 'prev');
+      .index('updatedAt').openCursor(null, 'prev');
     req.onsuccess = () => {
       const cur = req.result;
       if (cur && out.length < limit) { out.push(cur.value); cur.continue(); } else resolve(out);
@@ -114,7 +112,7 @@ function listProjects(db, limit = 50) {
 }
 ```
 
-Deleting a project must delete its renders in the **same** transaction (walk `renders.by_projectId` with a cursor and call `cursor.delete()`).
+Deleting a project must delete its renders in the **same** transaction (walk the `renders` index `projectId` with a cursor and call `cursor.delete()`). The shipped module is `public/js/db.js`; its errors carry `error.name` `TimeoutError`, `BlockedError` or `QuotaExceededError`.
 
 ---
 

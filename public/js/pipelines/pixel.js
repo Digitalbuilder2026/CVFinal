@@ -56,7 +56,7 @@
     const pixelSize = clampInt(s.pixelSize, 2, 32, 8);
     const colors = clampInt(s.colors, 2, 32, 16);
     const outline = !!s.outline;
-    const W = imageData && imageData.width | 0, H = imageData && imageData.height | 0;
+    const W = (imageData && imageData.width) | 0, H = (imageData && imageData.height) | 0;
     if (!(W > 0 && H > 0) || !imageData.data || imageData.data.length !== W * H * 4) {
       throw new Error('pixel: expected RGBA image data of width*height*4 bytes');
     }
@@ -85,37 +85,44 @@
       src = cv.matFromImageData(input); // CV_8UC4, RGBA
       small = new cv.Mat();
       cv.resize(src, small, new cv.Size(sw, sh), 0, 0, cv.INTER_AREA);
-      src.delete(); src = null; // free the full-size copy early (up to 12 MB at 2048x1536)
+      src.delete(); src = null; // free the full-size copy early (up to 16 MB at 2048x2048)
 
       // Copy block colours out of the heap now (views die when the heap grows).
       const sd = small.data;
       const R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
       const A = new Uint8Array(n); // 0 or 255 per block
-      const opaque = []; // indices of visible blocks
-      for (let i = 0; i < n; i++) {
-        const a = sd[i * 4 + 3];
-        let r = sd[i * 4], g = sd[i * 4 + 1], b = sd[i * 4 + 2];
-        if (hasAlpha && a > 0) { r = Math.min(255, (r * 255) / a); g = Math.min(255, (g * 255) / a); b = Math.min(255, (b * 255) / a); }
-        R[i] = r; G[i] = g; B[i] = b;
-        A[i] = hasAlpha ? (a >= 128 ? 255 : 0) : 255;
-        if (A[i]) opaque.push(i);
+      // Visible blocks: all of them for opaque photos (idx = null, block t is index t); otherwise a
+      // compact index list, so the k-means and assignment loops skip transparent blocks.
+      let idx = null, nVis = n;
+      if (!hasAlpha) {
+        for (let i = 0; i < n; i++) { R[i] = sd[i * 4]; G[i] = sd[i * 4 + 1]; B[i] = sd[i * 4 + 2]; A[i] = 255; }
+      } else {
+        idx = new Uint32Array(n); nVis = 0;
+        for (let i = 0; i < n; i++) {
+          const a = sd[i * 4 + 3];
+          let r = sd[i * 4], g = sd[i * 4 + 1], b = sd[i * 4 + 2];
+          if (a > 0) { r = Math.min(255, (r * 255) / a); g = Math.min(255, (g * 255) / a); b = Math.min(255, (b * 255) / a); }
+          R[i] = r; G[i] = g; B[i] = b;
+          A[i] = a >= 128 ? 255 : 0;
+          if (A[i]) idx[nVis++] = i;
+        }
       }
       small.delete(); small = null;
 
       const out = new Uint8ClampedArray(W * H * 4); // all transparent until filled
-      if (opaque.length === 0) {
+      if (nVis === 0) {
         return { rgba: out, width: W, height: H, palette: [] }; // nothing visible: degrade gracefully
       }
 
       // ---- 3. k-means colour quantization ----
       const kWanted = outline ? Math.max(1, colors - 1) : colors;
-      const stride = Math.max(1, Math.ceil(opaque.length / MAX_TRAIN));
-      const nTrain = Math.ceil(opaque.length / stride);
+      const stride = Math.max(1, Math.ceil(nVis / MAX_TRAIN));
+      const nTrain = Math.ceil(nVis / stride);
       const K = Math.min(kWanted, nTrain);
       samples = new cv.Mat(nTrain, 3, cv.CV_32F);
       const f = samples.data32F;
       for (let t = 0; t < nTrain; t++) {
-        const i = opaque[t * stride];
+        const i = idx ? idx[t * stride] : t * stride;
         f[t * 3] = R[i]; f[t * 3 + 1] = G[i]; f[t * 3 + 2] = B[i];
       }
       labels = new cv.Mat(); centers = new cv.Mat();
@@ -123,21 +130,22 @@
       const criteria = new cv.TermCriteria(cv.TermCriteria_EPS + cv.TermCriteria_MAX_ITER, 10, 1.0);
       cv.kmeans(samples, K, labels, criteria, 3, cv.KMEANS_PP_CENTERS, centers);
       const cf = centers.data32F;
-      const C = []; // rounded centre colours [r,g,b]
-      for (let k = 0; k < K; k++) {
-        C.push([0, 1, 2].map((c) => Math.max(0, Math.min(255, Math.round(cf[k * 3 + c])))));
-      }
+      // Rounded centre colours, flat: [r0,g0,b0, r1,g1,b1, ...] (integers, so Float32 is exact).
+      const C = new Float32Array(K * 3);
+      for (let j = 0; j < K * 3; j++) C[j] = Math.max(0, Math.min(255, Math.round(cf[j])));
 
-      // Assign every visible block to its nearest centre (squared RGB distance).
+      // Assign every visible block to its nearest centre (squared RGB distance; first index wins ties).
       const q = new Uint8ClampedArray(n * 4); // quantized small image, RGBA
-      for (const i of opaque) {
+      for (let t = 0; t < nVis; t++) {
+        const i = idx ? idx[t] : t;
+        const r = R[i], g = G[i], b = B[i];
         let best = 0, bestD = Infinity;
-        for (let k = 0; k < K; k++) {
-          const dr = R[i] - C[k][0], dg = G[i] - C[k][1], db = B[i] - C[k][2];
+        for (let k = 0, o = 0; k < K; k++, o += 3) {
+          const dr = r - C[o], dg = g - C[o + 1], db = b - C[o + 2];
           const d = dr * dr + dg * dg + db * db;
-          if (d < bestD) { bestD = d; best = k; }
+          if (d < bestD) { bestD = d; best = o; }
         }
-        q[i * 4] = C[best][0]; q[i * 4 + 1] = C[best][1]; q[i * 4 + 2] = C[best][2]; q[i * 4 + 3] = 255;
+        q[i * 4] = C[best]; q[i * 4 + 1] = C[best + 1]; q[i * 4 + 2] = C[best + 2]; q[i * 4 + 3] = 255;
       }
 
       // ---- 4. Optional outline ----
@@ -148,9 +156,9 @@
         cv.cvtColor(smallRgba, gray, cv.COLOR_RGBA2GRAY);
         cv.Canny(gray, edges, 50, 150); // quantized image has clean steps: no blur needed
         // Outline colour: the darkest palette colour, pushed towards black so it reads as a line.
-        let dark = C[0];
-        for (const c of C) if (luma(c[0], c[1], c[2]) < luma(dark[0], dark[1], dark[2])) dark = c;
-        const oc = dark.map((v) => Math.round(v * 0.35));
+        let d0 = 0;
+        for (let o = 3; o < K * 3; o += 3) if (luma(C[o], C[o + 1], C[o + 2]) < luma(C[d0], C[d0 + 1], C[d0 + 2])) d0 = o;
+        const oc = [C[d0], C[d0 + 1], C[d0 + 2]].map((v) => Math.round(v * 0.35));
         const e = edges.data;
         for (let i = 0; i < n; i++) {
           if (e[i] && A[i]) { q[i * 4] = oc[0]; q[i * 4 + 1] = oc[1]; q[i * 4 + 2] = oc[2]; }

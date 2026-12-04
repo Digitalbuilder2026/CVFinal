@@ -59,12 +59,12 @@ Rules from the docs that commonly cause errors:
 ### Pixel art (runs in the worker)
 
 ```js
-// input: ImageData (transferred from the page), settings: { blockW, colors, outline }
+// input: ImageData (transferred from the page), settings: { pixelSize, colors, outline } (contract: docs/build/contract.md)
 const src = cv.matFromImageData(imageData);               // CV_8UC4
 const rgb = new cv.Mat(); cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB);
 const small = new cv.Mat();
-const h = Math.round(settings.blockW * src.rows / src.cols);
-cv.resize(rgb, small, new cv.Size(settings.blockW, h), 0, 0, cv.INTER_AREA);
+const p = settings.pixelSize;                              // size of one art pixel in output pixels (2–32)
+cv.resize(rgb, small, new cv.Size(Math.ceil(src.cols / p), Math.ceil(src.rows / p)), 0, 0, cv.INTER_AREA);
 
 // k-means colour quantization: one row per pixel, 3 float columns
 const samples = new cv.Mat(small.rows * small.cols, 3, cv.CV_32F);
@@ -78,7 +78,8 @@ for (let i = 0; i < small.rows * small.cols; i++) {
 }
 
 const big = new cv.Mat();
-cv.resize(small, big, new cv.Size(small.cols * 8, small.rows * 8), 0, 0, cv.INTER_NEAREST);
+cv.resize(small, big, new cv.Size(small.cols * p, small.rows * p), 0, 0, cv.INTER_NEAREST);
+// crop big back to src.cols × src.rows, so the output is the input size (shipped: public/js/pipelines/pixel.js)
 // ...copy big into an OffscreenCanvas -> convertToBlob({ type: 'image/png' }) -> post back
 [src, rgb, small, samples, labels, centers, big].forEach(m => m.delete());
 ```
