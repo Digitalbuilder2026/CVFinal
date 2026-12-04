@@ -1,0 +1,73 @@
+# netlify.toml: hosting config for the Pixel Art & ASCII Art Studio.
+# Sources (Netlify docs, checked in knowledge/netlify-deploy-engineer/docs/):
+#   File-based configuration and build settings: docs/02
+#   Custom headers ([[headers]], for, [headers.values], * wildcards): docs/01
+#   Caching defaults (max-age=0, must-revalidate): docs/02 and docs/04 §3
+# scripts/serve.js reads this file for its local headers, so keep the format simple:
+# one [[headers]] table per rule, values as "double-quoted" strings.
+
+[build]
+  # The folder that is deployed. Files go out exactly as committed.
+  publish = "public"
+  # No build step. Never name this command "build" (docs/02).
+  command = ""
+
+# Versioned OpenCV bundle. The version is in the file name, so the content never changes
+# under the same URL: cache it for a year and never revalidate.
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The service worker must always be re-checked, or a fixed sw.js never reaches users.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# App code (pages, CSS, JS) is revalidated on every visit, so a new deploy is picked up
+# at once. Set explicitly, so nothing depends on Netlify's default.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Security headers for every response.
+# nosniff: a wrong MIME type fails loudly instead of being guessed.
+# Referrer-Policy: no-referrer: nothing leaves the device, not even the page URL.
+# CSP: script-src needs blob: so the worker can importScripts() the unzipped OpenCV blob,
+#      and 'unsafe-eval' because OpenCV.js 4.13's embind glue calls new Function().
+#      'wasm-unsafe-eval' alone fails (knowledge docs/03). No inline <script> or
+#      style="" attributes, so all JS and CSS live in files. style-src has no
+#      'unsafe-inline'. Only JS CSSOM writes (el.style.x = ...) pass under this policy.
+#      frame-ancestors 'none' stops the app being framed (clickjacking).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+
+# Content-Type for a separate .wasm file, in case one is ever added.
+# The app ships no separate .wasm because opencv.js embeds it, so this rule matches nothing today.
+# Pattern "/*.wasm": docs/01 says "Wildcards (*) can be used at any place inside of a path segment
+# to match any character". It covers .wasm files at the site root. Add a rule for any subfolder.
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
