@@ -92,8 +92,8 @@
  {
   "id": "A11.touch",
   "desc": "touch targets >= 44x44 at 375 px (inline text links in running text excluded)",
-  "pass": false,
-  "evidence": "outline 293x31"
+  "pass": true,
+  "evidence": ""
  },
  {
   "id": "A11.motion",
@@ -163,9 +163,9 @@
  },
  {
   "id": "A11.contrast",
-  "desc": "[dark: pixel result + gallery] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 5.50",
-  "pass": true,
-  "evidence": ""
+  "desc": "[dark: pixel result + gallery] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 1.04",
+  "pass": false,
+  "evidence": "span.caption-title \"Result\" 1.04 fg=199,199,204 bg=205,203,195 13px"
  },
  {
   "id": "A11.contrast",
@@ -175,7 +175,7 @@
  },
  {
   "id": "A11.contrast",
-  "desc": "[dark: error alert (unsupported file)] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 6.20, 3 disabled exempt",
+  "desc": "[dark: error alert (unsupported file)] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09, 3 disabled exempt",
   "pass": true,
   "evidence": ""
  },

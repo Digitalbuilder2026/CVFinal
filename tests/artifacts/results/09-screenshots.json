@@ -9,13 +9,13 @@
   "id": "ART",
   "desc": "ascii-result.jpg saved (360 KB, < 1 MB)",
   "pass": true,
-  "evidence": "368369"
+  "evidence": "368200"
  },
  {
   "id": "ART",
   "desc": "library.jpg saved (333 KB, < 1 MB)",
   "pass": true,
-  "evidence": "341027"
+  "evidence": "340784"
  },
  {
   "id": "ART",
@@ -31,8 +31,8 @@
  },
  {
   "id": "ART",
-  "desc": "dark-mode.jpg saved (205 KB, < 1 MB)",
+  "desc": "dark-mode.jpg saved (206 KB, < 1 MB)",
   "pass": true,
-  "evidence": "210360"
+  "evidence": "210446"
  }
 ]

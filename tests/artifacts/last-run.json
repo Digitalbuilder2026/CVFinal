@@ -9,13 +9,13 @@
   "label": "unit: worker + client",
   "pass": true,
   "checks": "29/29",
-  "sec": 8.8
+  "sec": 9.1
  },
  {
   "label": "unit: pipelines (pixel/ascii, heap)",
   "pass": true,
   "checks": "48/48",
-  "sec": 2.9
+  "sec": 2.8
  },
  {
   "label": "static: asset sizes < 10 MB",
@@ -27,43 +27,43 @@
   "label": "e2e: 01-acceptance-flow",
   "pass": true,
   "checks": "63/63",
-  "sec": 17.2
+  "sec": 16.5
  },
  {
   "label": "e2e: 02-pages-nav-links",
   "pass": true,
   "checks": "19/19",
-  "sec": 4.2
+  "sec": 4
  },
  {
   "label": "e2e: 03-offline",
   "pass": true,
   "checks": "10/10",
-  "sec": 3
+  "sec": 2.8
  },
  {
   "label": "e2e: 04-memory",
   "pass": true,
   "checks": "7/7",
-  "sec": 29.7
+  "sec": 28.4
  },
  {
   "label": "e2e: 05-hang-scenarios",
   "pass": true,
   "checks": "23/23",
-  "sec": 38.9
+  "sec": 39.2
  },
  {
   "label": "e2e: 06-accessibility",
   "pass": false,
   "checks": "34/35",
-  "sec": 14.5
+  "sec": 14.8
  },
  {
   "label": "e2e: 07-layout-ascii-fit",
   "pass": true,
   "checks": "50/50",
-  "sec": 17.1
+  "sec": 17
  },
  {
   "label": "e2e: 08-headers-and-assets",

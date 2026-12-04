@@ -15,7 +15,7 @@
   "id": "A4",
   "desc": "[photo-landscape-3000x2000.jpg] timing line visible with ms",
   "pass": true,
-  "evidence": "Processed in 141 ms · 2048 × 1365 px · 16 colours · total 144 ms"
+  "evidence": "Processed in 129 ms · 2048 × 1365 px · 16 colours · total 130 ms"
  },
  {
   "id": "A11.alt",
@@ -39,19 +39,19 @@
   "id": "A2.rerender",
   "desc": "[photo-landscape-3000x2000.jpg] changing pixel-size=4 re-renders",
   "pass": true,
-  "evidence": "Processed in 188 ms · 2048 × 1365 px · 16 colours · total 188 ms"
+  "evidence": "Processed in 159 ms · 2048 × 1365 px · 16 colours · total 160 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[photo-landscape-3000x2000.jpg] changing colors=5 re-renders",
   "pass": true,
-  "evidence": "Processed in 118 ms · 2048 × 1365 px · 5 colours · total 119 ms"
+  "evidence": "Processed in 86 ms · 2048 × 1365 px · 5 colours · total 86 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[photo-landscape-3000x2000.jpg] changing outline=true re-renders",
   "pass": true,
-  "evidence": "Processed in 134 ms · 2048 × 1365 px · 5 colours · total 134 ms"
+  "evidence": "Processed in 108 ms · 2048 × 1365 px · 5 colours · total 123 ms"
  },
  {
   "id": "A2.label",
@@ -123,7 +123,7 @@
   "id": "A4",
   "desc": "[transparent-logo.png] timing line visible with ms",
   "pass": true,
-  "evidence": "Processed in 62 ms · 800 × 600 px · 5 colours · total 63 ms"
+  "evidence": "Processed in 49 ms · 800 × 600 px · 5 colours · total 50 ms"
  },
  {
   "id": "A11.alt",
@@ -147,19 +147,19 @@
   "id": "A2.rerender",
   "desc": "[transparent-logo.png] changing pixel-size=4 re-renders",
   "pass": true,
-  "evidence": "Processed in 18 ms · 800 × 600 px · 5 colours · total 19 ms"
+  "evidence": "Processed in 20 ms · 800 × 600 px · 5 colours · total 21 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[transparent-logo.png] changing colors=5 re-renders",
   "pass": true,
-  "evidence": "Processed in 21 ms · 800 × 600 px · 5 colours · total 21 ms"
+  "evidence": "Processed in 26 ms · 800 × 600 px · 5 colours · total 27 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[transparent-logo.png] changing outline=true re-renders",
   "pass": true,
-  "evidence": "Processed in 23 ms · 800 × 600 px · 5 colours · total 24 ms"
+  "evidence": "Processed in 16 ms · 800 × 600 px · 5 colours · total 17 ms"
  },
  {
   "id": "A2.label",
@@ -231,7 +231,7 @@
   "id": "A4",
   "desc": "[user-sample-portrait.webp] timing line visible with ms",
   "pass": true,
-  "evidence": "Processed in 61 ms · 609 × 800 px · 5 colours · total 62 ms"
+  "evidence": "Processed in 52 ms · 609 × 800 px · 5 colours · total 53 ms"
  },
  {
   "id": "A11.alt",
@@ -255,19 +255,19 @@
   "id": "A2.rerender",
   "desc": "[user-sample-portrait.webp] changing pixel-size=4 re-renders",
   "pass": true,
-  "evidence": "Processed in 33 ms · 609 × 800 px · 5 colours · total 33 ms"
+  "evidence": "Processed in 36 ms · 609 × 800 px · 5 colours · total 36 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[user-sample-portrait.webp] changing colors=5 re-renders",
   "pass": true,
-  "evidence": "Processed in 42 ms · 609 × 800 px · 5 colours · total 43 ms"
+  "evidence": "Processed in 27 ms · 609 × 800 px · 5 colours · total 28 ms"
  },
  {
   "id": "A2.rerender",
   "desc": "[user-sample-portrait.webp] changing outline=true re-renders",
   "pass": true,
-  "evidence": "Processed in 25 ms · 609 × 800 px · 5 colours · total 25 ms"
+  "evidence": "Processed in 23 ms · 609 × 800 px · 5 colours · total 24 ms"
  },
  {
   "id": "A2.label",

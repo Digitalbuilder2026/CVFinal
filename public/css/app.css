@@ -226,7 +226,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.08); }
 input[type="range"]:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
 .switch-row { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--hit-target); }
-.switch-row label { flex: 1; }
+.switch-row label { flex: 1; min-block-size: var(--hit-target); display: flex; align-items: center; cursor: pointer; }
 .switch-state { font: var(--text-footnote); color: var(--color-text-2); min-inline-size: 3ch; }
 .switch {
   -webkit-appearance: none; appearance: none; position: relative; inline-size: 51px; block-size: 31px; margin: 0; flex: none; cursor: pointer;

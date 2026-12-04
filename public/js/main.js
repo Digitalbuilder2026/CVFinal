@@ -638,10 +638,11 @@ function initServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (app.reloadRequested) location.reload();
   });
-  navigator.serviceWorker.register('sw.js').then((reg) => {
+  Promise.resolve().then(() => navigator.serviceWorker.register('sw.js')).then((reg) => {
+    if (!reg) return;
     app.swReg = reg;
     if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
-    reg.addEventListener('updatefound', () => {
+    reg.addEventListener?.('updatefound', () => {
       const nw = reg.installing;
       nw?.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
