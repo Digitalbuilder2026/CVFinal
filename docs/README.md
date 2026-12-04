@@ -17,6 +17,7 @@ These docs are the shared context for the team of agents that will build the app
 | 03 | [03-indexeddb-storage.md](03-indexeddb-storage.md) | Schema (`projects`, `renders`, `settings`), Blob storage, versions/upgrades, `blocked`/`versionchange`, transactions, quotas/eviction, export | Storage Engineer |
 | 04 | [04-netlify-deployment.md](04-netlify-deployment.md) | Static deploy with no build step; **10 MB file limit vs 10.96 MB opencv.js**; `netlify.toml`, caching headers, MIME types, service worker, GitHub CD | DevOps |
 | 05 | [05-troubleshooting-hangs-and-devtools.md](05-troubleshooting-hangs-and-devtools.md) | 10 ways the app can hang, how to prevent each, and how a user fixes them in Chrome DevTools (Application → IndexedDB, Storage → Clear site data, Service workers) | QA Tester, UI (help text) |
+| — | [expert-roster.md](expert-roster.md) | The 10-agent team (orchestrator, meta, OpenCV.js, WebAssembly, IndexedDB, Sable UI, Wren UX, front-end, QA, Netlify), one-line jobs, skills matrix showing shared skills, and phase plan | Orchestrator, meta-agent |
 
 ## Decisions the build team must follow
 
