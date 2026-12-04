@@ -24,10 +24,12 @@
 
 # Everything else keeps Netlify's default (max-age=0, must-revalidate) and gets security headers.
 # blob: is needed for the worker's importScripts(blobUrl) of the unzipped OpenCV;
+# style-src 'self' only (no inline styles; CSSOM setProperty is allowed). A separate .wasm would get
+#   [[headers]] for = "/*.wasm" with Content-Type = "application/wasm" (the shipped pattern).
 # 'wasm-unsafe-eval' is needed to compile OpenCV's WebAssembly under a CSP.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' blob: 'unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' blob: 'unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self'; connect-src 'self'"

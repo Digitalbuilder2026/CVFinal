@@ -13,11 +13,12 @@
 // app still works online.
 
 // Bump VERSION whenever a precached file changes. Old caches are deleted on activate.
-const VERSION = 'pixel-studio-v1';
+const VERSION = 'pixel-studio-v2';
 
 // Paths are relative to this file, which sits at the site root, so the scope is "/".
 const PRECACHE = [
   './',
+  'favicon.svg',
   'index.html',
   'how-it-works.html',
   'resources.html',

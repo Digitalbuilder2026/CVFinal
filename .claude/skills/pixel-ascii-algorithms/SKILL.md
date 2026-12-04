@@ -8,9 +8,11 @@ metadata:
 ---
 # Pixel-art & ASCII-art algorithms
 
-## Pixel art (settings: `blockW` 16–256, `colors` 2–32, `palette` auto|gameboy|nes|pico8, `outline` bool, `dither` bool)
+Contract v1 settings (docs/build/contract.md) are fixed. Pixel: `{ pixelSize: 2–32 (default 8), colors: 2–32 (default 16), outline: bool }`; the output is the same size as the input (nearest-neighbour upscale back) with a hex `palette`. ASCII: `{ columns: 40–200 (default 100), invert: bool }`. Anything below marked "optional" (fixed palettes, dithering, ramp choice, edge characters) is NOT in the contract; do not add settings without the orchestrator.
+
+## Pixel art (settings: `pixelSize`, `colors`, `outline`)
 1. Optional pre-blur (3×3) to reduce noise.
-2. Downscale to `blockW` × proportional height with `INTER_AREA`.
+2. Downscale by `pixelSize` (width / pixelSize, proportional height) with `INTER_AREA`.
 3. Palette:
    - `auto`: k-means with K = `colors` (attempts 3, KMEANS_PP_CENTERS).
    - Fixed palette: nearest colour by squared RGB distance.
@@ -18,7 +20,7 @@ metadata:
 5. Optional outline: Canny on the small grayscale image, then darken the edge pixels.
 6. Upscale by an integer factor with `INTER_NEAREST`; the result is a PNG Blob.
 
-## ASCII art (settings: `columns` 40–200, `ramp`, `invert`, `edges` bool)
+## ASCII art (settings: `columns` 40–200, `invert`)
 1. Grayscale, light blur, optional CLAHE/`equalizeHist` for contrast.
 2. `rows = round(columns × (h / w) × 0.5)`: characters are about twice as tall as they are wide.
 3. Downscale to columns × rows with `INTER_AREA`.

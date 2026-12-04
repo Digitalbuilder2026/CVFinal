@@ -47,6 +47,12 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# The favicon is not versioned, so it revalidates like the other app files.
+[[headers]]
+  for = "/*.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # Security headers for every response.
 # nosniff: a wrong MIME type fails loudly instead of being guessed.
 # Referrer-Policy: no-referrer: nothing leaves the device, not even the page URL.

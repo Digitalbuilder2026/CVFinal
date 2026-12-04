@@ -18,6 +18,7 @@
 - MDN: without `'wasm-unsafe-eval'` in a CSP's `script-src`, "WebAssembly is blocked from loading and executing." `'unsafe-eval'` "permits both compilation (and instantiation) of WebAssembly and, for example, the use of the `eval` operation."
 - **Verified in this repo:** OpenCV.js 4.13.0 fails under `'wasm-unsafe-eval'` alone, because its embind glue calls `new Function(...)`. It works with `'unsafe-eval'`. Run `node scripts/run_knowledge_examples.js csp` to repeat the test.
 - Our CSP therefore is:
-  `default-src 'self'; script-src 'self' blob: 'unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'`
+  `default-src 'self'; script-src 'self' blob: 'unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self'; connect-src 'self'`
   - `blob:` in `script-src` + `worker-src`: the worker `importScripts` a blob URL of the unzipped OpenCV.
+  - `style-src 'self'` has no `'unsafe-inline'`: no `<style>` blocks and no `style=""` attributes; set styles from JS with CSSOM (`el.style.setProperty`), which is allowed.
   - No inline scripts: `'self'` blocks them, so every page script is a file.

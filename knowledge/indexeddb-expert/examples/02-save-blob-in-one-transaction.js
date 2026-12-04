@@ -20,27 +20,23 @@ const done = (tx) => new Promise((resolve, reject) => {
   tx.onabort = () => reject(tx.error || new DOMException('Transaction aborted', 'AbortError'));
 });
 
-/** @returns {Promise<{projectId:number, renderId:number}>} */
+/** @returns {Promise<{projectId:string, renderId:string}>} UUID strings (contract v1) */
 export async function saveProjectWithRender(db, { title, mode, settings }, pngBlob) {
-  const createdAt = Date.now(); // everything prepared BEFORE the transaction starts
+  // everything prepared BEFORE the transaction starts, including the ids
+  const now = Date.now();
+  const ids = { projectId: crypto.randomUUID(), renderId: crypto.randomUUID() };
   const tx = db.transaction(['projects', 'renders'], 'readwrite');
-  const ids = {};
-  const pReq = tx.objectStore('projects').add({ title, mode, settings, createdAt });
-  pReq.onsuccess = () => {
-    ids.projectId = pReq.result;
-    // still inside the transaction: chained from a request's success handler
-    const rReq = tx.objectStore('renders').add({ projectId: ids.projectId, blob: pngBlob, settings, createdAt });
-    rReq.onsuccess = () => { ids.renderId = rReq.result; };
-  };
+  tx.objectStore('projects').add({ id: ids.projectId, name: title, createdAt: now, updatedAt: now });
+  tx.objectStore('renders').add({ id: ids.renderId, projectId: ids.projectId, mode, settings, blob: pngBlob, createdAt: now });
   await done(tx);
   return ids;
 }
 
-/** Newest first, using a cursor on the by_createdAt index in 'prev' direction. */
+/** Newest first, using a cursor on the updatedAt index in 'prev' direction. */
 export function listProjects(db, limit = 50) {
   return new Promise((resolve, reject) => {
     const out = [];
-    const req = db.transaction('projects').objectStore('projects').index('by_createdAt').openCursor(null, 'prev');
+    const req = db.transaction('projects').objectStore('projects').index('updatedAt').openCursor(null, 'prev');
     req.onsuccess = () => {
       const cur = req.result;
       if (cur && out.length < limit) { out.push(cur.value); cur.continue(); } else resolve(out);
@@ -51,7 +47,7 @@ export function listProjects(db, limit = 50) {
 
 export function getRenders(db, projectId) {
   return new Promise((resolve, reject) => {
-    const req = db.transaction('renders').objectStore('renders').index('by_projectId').getAll(projectId);
+    const req = db.transaction('renders').objectStore('renders').index('projectId').getAll(projectId);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -61,7 +57,7 @@ export function getRenders(db, projectId) {
 export async function deleteProject(db, projectId) {
   const tx = db.transaction(['projects', 'renders'], 'readwrite');
   tx.objectStore('projects').delete(projectId);
-  const idx = tx.objectStore('renders').index('by_projectId');
+  const idx = tx.objectStore('renders').index('projectId');
   idx.openKeyCursor(IDBKeyRange.only(projectId)).onsuccess = (e) => {
     const cur = e.target.result;
     if (cur) { tx.objectStore('renders').delete(cur.primaryKey); cur.continue(); }
@@ -72,7 +68,7 @@ export async function deleteProject(db, projectId) {
 /** Wrap writes so a full disk produces a helpful message. */
 export async function safeWrite(fn) {
   try { return await fn(); } catch (err) {
-    if (err && err.name === 'QuotaExceededError') {
+    if (err && err.name === 'QuotaExceededError') { // the shipped db.js rethrows it with this same error.name
       const { usage, quota } = await navigator.storage.estimate();
       throw new Error(`Storage full (${Math.round(usage / 1e6)} of ${Math.round(quota / 1e6)} MB). Delete or export old projects.`);
     }

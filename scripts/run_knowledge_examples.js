@@ -189,8 +189,8 @@ const node = (file, env = {}) => execFileSync('node', [file], { cwd: path.dirnam
     const r = await page.evaluate(() => ({ jobs: window.__jobs, out: document.querySelector('output').value }));
     console.log('   ', JSON.stringify(r));
     assert(r.jobs.length <= 2, `debounce should collapse 15 changes into ≤2 jobs, got ${r.jobs.length}`);
-    assert(r.jobs.at(-1) === 79, 'the last job uses the final value');
-    assert(r.out === '79', '<output> shows the value');
+    assert(r.jobs.at(-1) === 23, 'the last job uses the final value');
+    assert(r.out === '23', '<output> shows the value');
     assert(await page.getAttribute('#status', 'role') === 'status', 'live region');
     await ctx.close();
   });

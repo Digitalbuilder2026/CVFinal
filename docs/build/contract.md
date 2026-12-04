@@ -32,3 +32,6 @@ Pages: public/index.html, public/how-it-works.html, public/resources.html. CSP: 
 - Worker client errors carry error.name: 'TimeoutError' (job > 20 s, worker restarted), 'AbortError' (superseded), 'LoadError' (OpenCV load failed/timeout 60 s), 'JobError' (pipeline threw; message readable).
 - onStatus states exactly: 'loading' | 'ready' | 'busy' | 'error' | 'restarting'.
 - db.js errors carry error.name: 'TimeoutError' (openDB 10 s), 'BlockedError' (open/upgrade/delete blocked by another tab), 'QuotaExceededError' (storage full). Others keep the native DOMException name.
+
+## Contract v1.2 clarification (approved by the orchestrator after Rook's review of Iris's pipelines)
+- ascii: rows = min(max(1, round(columns * h/w * 0.5)), 400). Very tall or narrow images are capped at 400 rows (their aspect is squeezed), so the text never freezes the page (docs/05 H9). The result always reports the actual `rows`.

@@ -6,9 +6,13 @@ const ROOT = path.resolve(__dirname, '../../../public');
 const TEST = __dirname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.gz': 'application/gzip', '.css': 'text/css' };
 const CSP = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'";
-function start({ stub = false, port = 0, opencvGz = process.env.OPENCV_GZ } = {}) {
+function start({ stub = false, port = 0, opencvGz = process.env.OPENCV_GZ, stall = false } = {}) {
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (stall && p === '/vendor/opencv-4.13.0.js.gz') { // headers + a few bytes, then the body never finishes
+      res.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Length': '3543358' });
+      res.write(Buffer.from([0x1f, 0x8b, 8, 0])); return;
+    }
     let file;
     if (p.startsWith('/__test/')) file = path.join(TEST, p.slice(8));
     else if (stub && p.startsWith('/js/pipelines/')) file = path.join(TEST, 'stubs', p.slice(14));
@@ -24,3 +28,4 @@ function start({ stub = false, port = 0, opencvGz = process.env.OPENCV_GZ } = {}
   return new Promise((r) => server.listen(port, '127.0.0.1', () => r(server)));
 }
 module.exports = { start };
+// stall=true: the OpenCV body never completes (proves the worker's own load timeout posts `fatal`).

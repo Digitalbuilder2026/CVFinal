@@ -18,7 +18,8 @@
 
 const T0 = performance.now(); // worker start, for the `ready` timing
 const OPENCV_URL = new URL('../vendor/opencv-4.13.0.js.gz', self.location).href;
-const LOAD_TIMEOUT_MS = 60000;
+// 60 s (README: every wait has a timeout). `?loadTimeoutMs=` on the worker URL exists only for tests.
+const LOAD_TIMEOUT_MS = Number(new URL(self.location.href).searchParams.get('loadTimeoutMs')) || 60000;
 const MAX_SIDE = 2048; // README decision 4: inputs are downscaled on the page to a <= 2048 px long side
 const PIPELINE_FILES = { pixel: 'pipelines/pixel.js', ascii: 'pipelines/ascii.js' };
 

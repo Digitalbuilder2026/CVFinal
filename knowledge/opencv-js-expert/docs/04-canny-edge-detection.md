@@ -18,5 +18,5 @@
 
 ## Practical rules for this app
 - Convert RGBA to gray first; blur lightly (5×5) before Canny on photos.
-- Start with t1:t2 ≈ 1:2 to 1:3 (e.g. 50/150). This is exposed as the "Edge strength" slider.
+- Start with t1:t2 ≈ 1:2 to 1:3 (e.g. 50/150). (Canny thresholds are internal to the pipelines; v1 has no "Edge strength" slider.)
 - Edges drive the pixel-art outline and the ASCII edge characters. For finding shapes, feed Canny's output (or a threshold) into `findContours`. See `../examples/01-canny-contours.js`.

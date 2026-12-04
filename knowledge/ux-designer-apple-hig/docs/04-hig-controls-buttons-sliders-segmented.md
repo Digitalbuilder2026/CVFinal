@@ -24,6 +24,6 @@
 - "Prefer using either text or images, not a mix of both." "Use nouns or noun phrases for segment labels."
 
 ## Applied
-- There is one primary (prominent) button per view: **Convert** before the first render, then **Save**.
+- There is one primary (prominent) button per view: **Choose photo** until a render exists, then **Save**. Our shipped spec has no Convert button: a photo renders automatically and every control change re-renders.
 - Mode switcher: a segmented control with "Pixel | ASCII".
-- Sliders show their value: Block width (16–256), Colours (2–32), ASCII width (40–200 columns), Edge strength. Advanced settings (palette, dithering, outline) are behind progressive disclosure ("More options").
+- Sliders show their value: Pixel size (2–32), Colours (2–32), Outline (switch), ASCII Columns (40–200), Invert (switch). The shipped v1 has no advanced options, so no "More options" disclosure (docs/design/ux-spec.md §2.2).

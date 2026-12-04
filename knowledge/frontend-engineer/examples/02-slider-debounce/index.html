@@ -6,9 +6,9 @@
   body { font: 17px/22px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; margin: 24px; }
   input[type=range] { inline-size: 280px; min-block-size: 44px; } /* 44px touch target */
 </style>
-<label for="blocks">Block width</label>
-<input id="blocks" type="range" min="16" max="256" step="1" value="64" aria-describedby="status">
-<output id="blocks-out" for="blocks">64</output>
+<label for="blocks">Pixel size</label>
+<input id="blocks" type="range" min="2" max="32" step="1" value="8" aria-describedby="status">
+<output id="blocks-out" for="blocks">8</output>
 <p id="status" role="status" aria-live="polite">Ready.</p>
 <script type="module">
 // References (MDN):

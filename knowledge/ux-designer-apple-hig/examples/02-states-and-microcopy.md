@@ -13,9 +13,9 @@ HIG *Alerts* (https://developer.apple.com/design/human-interface-guidelines/aler
 | Timed out | Under result | This photo took too long to process. Try a smaller photo. | **Try again** | alert |
 | Saved | Header pill | Saved to gallery | none | status |
 | Storage full | Under Save | Storage is full. Delete or export old projects to make room. | **Open gallery** | alert |
-| DB blocked (2 tabs) | Banner | Pixel Studio is open in another tab. Close the other tab to continue. | **Retry** | alert |
+| DB blocked (2 tabs) | Banner | Pixel Art & ASCII Art Studio is open in another tab. Close the other tab to continue. | **Retry** | alert |
 | New version | Banner | A new version is ready. | **Reload** | status |
-| Empty gallery | Gallery | No projects yet. Convert a photo and choose Save to keep it here. | **Choose photo** | none |
+| Empty gallery | Gallery | No projects yet. Add a photo and choose Save to keep it here. | **Choose photo** | none |
 | Delete confirm | Sheet | Delete "Beach sunset"? This also deletes its 3 renders. | **Delete** (destructive) / **Cancel** | dialog |
 
 Bad → good rewrites:

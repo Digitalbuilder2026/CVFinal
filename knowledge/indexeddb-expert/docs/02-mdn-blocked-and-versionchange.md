@@ -26,4 +26,4 @@
 | has `onversionchange → close()` | `upgraded` |
 | no handler | `blocked`, and the open waits until the old connection closes |
 
-Rule: attach `onversionchange` **immediately in `onsuccess`**, on every connection. Show "Pixel Studio is open in another tab. Close it to continue." on `blocked`.
+Rule: attach `onversionchange` **immediately in `onsuccess`**, on every connection. Show "Pixel Art & ASCII Art Studio is open in another tab. Close it to continue." on `blocked`.

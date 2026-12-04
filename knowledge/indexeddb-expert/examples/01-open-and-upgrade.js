@@ -16,12 +16,11 @@ export const DB_VERSION = 1;
 /** Each step upgrades from version (n-1) to n. Never edit an old step; add a new one. */
 const MIGRATIONS = {
   1(db) {
-    const projects = db.createObjectStore('projects', { keyPath: 'id', autoIncrement: true });
-    projects.createIndex('by_createdAt', 'createdAt');
-    projects.createIndex('by_mode', 'mode');
-    const renders = db.createObjectStore('renders', { keyPath: 'id', autoIncrement: true });
-    renders.createIndex('by_projectId', 'projectId');
-    renders.createIndex('by_createdAt', 'createdAt');
+    // Contract v1: ids are UUID strings made with crypto.randomUUID() (no autoIncrement).
+    const projects = db.createObjectStore('projects', { keyPath: 'id' });
+    projects.createIndex('updatedAt', 'updatedAt');
+    const renders = db.createObjectStore('renders', { keyPath: 'id' });
+    renders.createIndex('projectId', 'projectId');
     db.createObjectStore('settings', { keyPath: 'key' });
   },
   // 2(db, tx) { tx.objectStore('projects').createIndex('by_title', 'title'); },
@@ -34,14 +33,14 @@ const MIGRATIONS = {
 export function openDB({ name = DB_NAME, version = DB_VERSION, timeoutMs = 10000,
   onBlocked = () => {}, onVersionChange = () => {} } = {}) {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Opening "${name}" timed out. Close other tabs of this app and reload.`)), timeoutMs);
+    const timer = setTimeout(() => reject(Object.assign(new Error(`Opening "${name}" timed out. Close other tabs of this app and reload.`), { name: 'TimeoutError' })), timeoutMs);
     const req = indexedDB.open(name, version);
     req.onupgradeneeded = (e) => {
       const db = req.result;
       const tx = req.transaction; // the versionchange transaction
       for (let v = e.oldVersion + 1; v <= e.newVersion; v++) MIGRATIONS[v]?.(db, tx);
     };
-    req.onblocked = (e) => onBlocked(e); // another tab holds an older connection open; keep waiting (timeout above)
+    req.onblocked = (e) => onBlocked(e); // another tab holds an older connection open; keep waiting (timeout above). The shipped db.js also rejects with error.name 'BlockedError'.
     req.onsuccess = () => {
       clearTimeout(timer);
       const db = req.result;

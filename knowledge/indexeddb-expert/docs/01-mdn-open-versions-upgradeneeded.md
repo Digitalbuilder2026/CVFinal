@@ -19,4 +19,4 @@
 ## Our pattern (`../examples/01-open-and-upgrade.js`)
 - `DB_VERSION = 1`. Upgrades loop `for (v = oldVersion + 1; v <= newVersion; v++) MIGRATIONS[v](db, tx)`. Never edit an old step; add a new version.
 - Opening has a 10 s timeout that ends in a readable message. A blocked upgrade otherwise waits forever.
-- Verified: database `pixel-ascii-studio`, version 1, stores `projects, renders, settings`, indexes `by_createdAt, by_mode` on projects.
+- Verified: database `pixel-ascii-studio`, version 1, stores `projects, renders, settings`, index `updatedAt` on projects and `projectId` on renders (UUID string ids).

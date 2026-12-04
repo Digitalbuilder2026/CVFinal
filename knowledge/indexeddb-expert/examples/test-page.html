@@ -16,11 +16,11 @@ window.runAll = async () => {
     projectIndexes: [...db.transaction('projects').objectStore('projects').indexNames] };
 
   const png = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
-  const a = await saveProjectWithRender(db, { title: 'First', mode: 'pixel', settings: { blockW: 64 } }, png);
+  const a = await saveProjectWithRender(db, { title: 'First', mode: 'pixel', settings: { pixelSize: 8 } }, png);
   await new Promise((r) => setTimeout(r, 5));
   const b = await saveProjectWithRender(db, { title: 'Second', mode: 'ascii', settings: { columns: 80 } }, png);
   const [render] = await getRenders(db, a.projectId);
-  const newestFirst = (await listProjects(db)).map((p) => p.title);
+  const newestFirst = (await listProjects(db)).map((p) => p.name);
   await deleteProject(db, b.projectId);
   const afterDelete = (await getRenders(db, b.projectId)).length;
   const blob = { isBlob: render.blob instanceof Blob, size: render.blob.size, type: render.blob.type, newestFirst, afterDelete };

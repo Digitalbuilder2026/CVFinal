@@ -33,6 +33,15 @@ const MIGRATIONS = {
 
 let cached = null; // Promise<IDBDatabase> | null, reset when the connection closes
 let versionChangeListener = () => {};
+let blockedListener = () => {};
+
+/**
+ * Register a callback fired at once when an open is blocked by another tab (the open keeps waiting
+ * until the 10 s timeout, which then rejects with name 'BlockedError'). Lets the UI show
+ * "close the other tab" immediately instead of after 10 s.
+ * @param {(e: Event) => void} fn
+ */
+export function onDbBlocked(fn) { blockedListener = typeof fn === 'function' ? fn : () => {}; }
 
 /**
  * Register a callback for "another tab wants a newer schema; this connection was closed".
@@ -90,7 +99,7 @@ function rawOpen({ name = DB_NAME, version = DB_VERSION, timeoutMs = OPEN_TIMEOU
       const db = req.result, tx = req.transaction;
       for (let v = e.oldVersion + 1; v <= (e.newVersion || version); v++) MIGRATIONS[v]?.(db, tx);
     };
-    req.onblocked = (e) => { blocked = true; try { onBlocked?.(e); } catch { /* UI callback must not break open */ } };
+    req.onblocked = (e) => { blocked = true; try { blockedListener(e); onBlocked?.(e); } catch { /* UI callback must not break open */ } };
     req.onsuccess = () => {
       const db = req.result;
       // Attach immediately: a missing handler hung upgrades in testing.

@@ -3,7 +3,7 @@ import { CvWorkerClient } from '/js/worker-client.js';
 const params = new URLSearchParams(location.search);
 const statusLog = [];
 const client = new CvWorkerClient({
-  url: '/js/cv-worker.js',
+  url: '/js/cv-worker.js' + (params.get('workerQuery') ? '?' + params.get('workerQuery') : ''),
   jobTimeoutMs: Number(params.get('jobTimeout') || 20000),
   loadTimeoutMs: Number(params.get('loadTimeout') || 60000),
 });

@@ -28,14 +28,16 @@ The browser revalidates on every visit; the CDN keeps the file until the next de
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 [[headers]]
-  for = "/wasm/*"
+  for = "/*.wasm"
   [headers.values]
-    Content-Type = "application/wasm"   # only if a custom .wasm is added
+    Content-Type = "application/wasm"   # only if a custom .wasm is added; shipped pattern
 ```
 
 Rules:
+- `style-src 'self'` only: no `<style>` blocks and no `style=""` attributes. Set styles from JS with CSSOM (`el.style.setProperty(...)`), which the CSP allows.
+- The `.wasm` rule uses `/*.wasm` (Netlify docs: "Wildcards (*) can be used at any place inside of a path segment"), covering root-level files; add a rule per subfolder. Not `/wasm/*`. OpenCV.js embeds its Wasm, so the rule matches nothing today.
 - Use long `max-age` **only** for files with the version in their name. A new OpenCV version gets a new filename.
 - `Content-Encoding` can't be set via Netlify custom headers. That's why we gunzip in the browser.
 - The CSP must allow `blob:` (worker and `importScripts` of the blob URL) and `'unsafe-eval'`. `'wasm-unsafe-eval'` alone is **not** enough: OpenCV.js 4.13's embind glue calls `new Function(...)`, so the worker fails to start (verified: `node scripts/run_knowledge_examples.js csp`).

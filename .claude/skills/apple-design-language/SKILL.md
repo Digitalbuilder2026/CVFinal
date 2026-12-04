@@ -24,7 +24,7 @@ metadata:
 - 8-pt spacing grid.
 - 44×44 pt minimum hit targets.
 - Segmented control for Pixel | ASCII; sliders with live values.
-- One primary action per view (Convert → Save).
+- One primary action per view (Choose photo → Save).
 
 **Motion:** short (150–300 ms), ease-out spring-like transitions. Respect `prefers-reduced-motion`.
 

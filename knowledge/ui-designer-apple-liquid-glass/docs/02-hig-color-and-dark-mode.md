@@ -24,5 +24,5 @@
 
 ## Applied in our tokens
 - One set of variable names, with light and dark values: `--color-text`, `--color-text-2`, `--color-accent`, `--glass-bg` (`../examples/01-tokens.css`).
-- The accent fills the primary button background (Convert / Save), with white or black label text for at least 4.5:1.
+- The accent fills the primary button background (Choose photo / Save), with white or black label text for at least 4.5:1.
 - There is no in-app theme switch; we follow `prefers-color-scheme`.

@@ -23,6 +23,7 @@ async function openPage(browser, server, query = '') {
   const stub = await start({ stub: true });
   const real = await start({ stub: false });
   const broken = await start({ stub: true, opencvGz: '/nonexistent/opencv.js.gz' });
+  const stalled = await start({ stub: true, stall: true });
   try {
     // ---------- stub pipelines ----------
     {
@@ -119,6 +120,12 @@ async function openPage(browser, server, query = '') {
       check(!r2.ready.ok && r2.ready.name === 'LoadError' && /did not load within/.test(r2.ready.message), 'load timeout -> LoadError', r2.ready.message);
       check(!r2.job.ok && r2.job.name === 'LoadError', 'job waiting for a load that timed out -> LoadError');
       await p2.page.close();
+      // stalled body: the worker's own deadline (1.5 s here) must post `fatal` before the client's 10 s timeout
+      const p3 = await openPage(browser, stalled, '?loadTimeout=10000&workerQuery=' + encodeURIComponent('loadTimeoutMs=1500'));
+      const r4 = await p3.page.evaluate(async () => { const t0 = performance.now(); const r = await t.settle(t.client.ready); r.wall = performance.now() - t0; return r; });
+      check(!r4.ok && r4.name === 'LoadError' && /Timed out downloading or unpacking/.test(r4.message) && r4.wall < 5000,
+        'stalled OpenCV body -> worker posts fatal itself', `${r4.message} after ${Math.round(r4.wall)} ms`);
+      await p3.page.close();
       check(problems.length === 0, 'no page errors in load-failure runs', problems.join(' | '));
     }
     // ---------- real pipelines (Iris) ----------
@@ -150,7 +157,7 @@ async function openPage(browser, server, query = '') {
       await page.close();
     }
   } finally {
-    await browser.close(); stub.close(); real.close(); broken.close();
+    await browser.close(); stub.close(); real.close(); broken.close(); stalled.close(); stalled.closeAllConnections();
   }
   console.log(failures ? `${failures} FAILED` : 'ALL PASS');
   process.exit(failures ? 1 : 0);

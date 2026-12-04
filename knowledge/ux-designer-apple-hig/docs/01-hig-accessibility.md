@@ -27,8 +27,8 @@
 - "Keep actions simple and intuitive." "Minimize use of time-boxed interface elements."
 - "Be cautious with fast-moving and blinking animations."
 
-## Applied to Pixel Studio
-- Every action can be reached by Tab in a logical order: upload → style → sliders → Convert → Save → gallery.
+## Applied to Pixel Art & ASCII Art Studio
+- Every action can be reached by Tab in a logical order: upload → style → sliders → Save → gallery.
 - Status changes ("OpenCV ready", "Processing…", "Saved") are announced through a single `role="status"` region. See `05-mdn-aria-status-role.md`.
 - The result image's alt text describes the output ("Pixel art version, 64 by 48 blocks, 8 colours"). The ASCII `<pre>` gets an `aria-label` summary.
 - No auto-dismissing toasts for errors; they stay until the user acts (no time-boxed elements).

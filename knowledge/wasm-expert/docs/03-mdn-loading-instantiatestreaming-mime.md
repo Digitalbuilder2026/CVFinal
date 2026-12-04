@@ -23,7 +23,7 @@ MDN: `instantiate()` "doesn't work on the direct stream", so it needs this extra
 
 ## Applied
 - OpenCV.js 4.13.0 embeds its Wasm in the JS file, so **no `.wasm` is served and no MIME header is needed for OpenCV**.
-- Any custom `.wasm` we add goes under `/wasm/`, with `Content-Type = "application/wasm"` in `netlify.toml`.
+- Any custom `.wasm` we add gets `Content-Type = "application/wasm"` in `netlify.toml` through the rule `for = "/*.wasm"` (shipped choice; Netlify docs: "Wildcards (*) can be used at any place inside of a path segment"). It covers root-level files; add a rule per subfolder. A `/wasm/*` folder rule also works but is not what we ship.
 - `../examples/01-instantiate-streaming/` proves both halves:
   - served correctly → `via=streaming`;
   - served as `application/octet-stream` → TypeError → fallback `via=arrayBuffer`, plus a console warning naming the MIME type.

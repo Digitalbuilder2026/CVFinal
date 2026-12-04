@@ -14,7 +14,7 @@
 
 ## House style for this app
 - Use sentence case everywhere ("Save project", not "Save Project").
-- Buttons are verbs: Convert, Save, Export PNG, Export text, Delete, Reset app data.
+- Buttons are verbs: Save, Export PNG, Export text, Delete, Reset app data.
 - Nouns are always the same: *photo* (input), *project* (saved item), *render* (one output), *gallery*.
 - Errors follow the pattern "what happened" + "what to do": "OpenCV couldn't load. Check your connection and reload the page."
 - Never show raw error numbers to users; log them to the console instead.

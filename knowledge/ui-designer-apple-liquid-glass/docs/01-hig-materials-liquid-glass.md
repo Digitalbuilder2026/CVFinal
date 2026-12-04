@@ -17,7 +17,7 @@
   - "Thicker materials, which are more opaque, can provide better contrast for text and other elements with fine features."
   - "Thinner materials, which are more translucent, can help people retain their context."
 
-## What this means for Pixel Studio (web)
+## What this means for Pixel Art & ASCII Art Studio (web)
 - Glass is for the **chrome only**: the control panel, the top bar, the segmented control and the gallery drawer. The pixel art, the ASCII art and the original photo sit in the content layer and stay crisp, with no blur over them.
 - On the web, Liquid Glass is approximated with `backdrop-filter: blur() saturate()`, a translucent tint, a 1 px light border and an inner top highlight. See `../examples/02-glass-panel.html`.
 - Use the **regular** variant (the more opaque tint). Our controls carry text and sliders over any user photo, which is the legibility case Apple names.
