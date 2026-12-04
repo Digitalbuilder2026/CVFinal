@@ -7,7 +7,8 @@
  *     the black that canvas usually stores under alpha 0.
  *  2. RGBA -> gray (luma).
  *  3. Shrink to columns x rows with INTER_AREA (block averages, so each character sees its whole cell).
- *     rows = round(columns * h/w * 0.5) because a monospace character is about twice as tall as wide.
+ *     rows = min(max(1, round(columns * h/w * 0.5)), 400) because a monospace character is about twice
+ *     as tall as wide; the 400-row cap (contract v1.2) keeps extreme aspect ratios from freezing the page.
  *  4. Brightness -> ramp "@%#*+=-:. " (dark -> light): ramp[floor(v / 256 * ramp.length)].
  *     `invert` reverses the ramp for light text on a dark background.
  *
@@ -19,6 +20,7 @@
   'use strict';
 
   const RAMP = '@%#*+=-:. '; // dark -> light
+  const MAX_ROWS = 400; // contract v1.2
 
   function clampInt(v, lo, hi, dflt) {
     const n = Math.round(Number(v));
@@ -45,11 +47,13 @@
     const s = settings || {};
     const columns = clampInt(s.columns, 40, 200, 100);
     const ramp = s.invert ? RAMP.split('').reverse().join('') : RAMP;
-    const W = imageData && imageData.width | 0, H = imageData && imageData.height | 0;
+    const W = (imageData && imageData.width) | 0, H = (imageData && imageData.height) | 0;
     if (!(W > 0 && H > 0) || !imageData.data || imageData.data.length !== W * H * 4) {
       throw new Error('ascii: expected RGBA image data of width*height*4 bytes');
     }
-    const rows = Math.max(1, Math.round(columns * (H / W) * 0.5));
+    // Contract v1.2: cap at MAX_ROWS so a very tall/narrow image (e.g. 1x2048) cannot build a huge string
+    // that freezes the page (docs/05 H9). Capped images are squeezed vertically; `rows` reports the real count.
+    const rows = Math.min(Math.max(1, Math.round(columns * (H / W) * 0.5)), MAX_ROWS);
 
     // Composite onto white only when needed (most photos are opaque).
     const d0 = imageData.data;
@@ -93,5 +97,5 @@
   const g = typeof self !== 'undefined' ? self : globalThis;
   g.Pipelines = g.Pipelines || {};
   g.Pipelines.ascii = ascii;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { ascii, RAMP };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { ascii, RAMP, MAX_ROWS };
 })();

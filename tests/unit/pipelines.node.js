@@ -165,6 +165,16 @@ loadCv().then(({ cv }) => {
     check(d.columns === 100 && d.rows === Math.round(100 * 480 / 640 * 0.5), `ascii defaults: 100 columns x ${d.rows} rows`);
     const c = ascii(cv, grad, { columns: 5 });
     check(c.columns === 40, 'ascii: columns clamped to 40..200');
+    // Contract v1.2 row cap: 1x2048 at 200 columns would be round(200*2048*0.5) = 204800 rows uncapped.
+    const t0 = performance.now();
+    const tall = ascii(cv, rgbaImage(1, 2048, (x, y) => [y >> 3, y >> 3, y >> 3]), { columns: 200 });
+    const tallMs = performance.now() - t0;
+    const tl = tall.text.split('\n');
+    check(tall.rows === 400 && tl.length === 400 && tl.every((l) => l.length === 200) && tall.columns === 200,
+      `ascii: 1x2048 at 200 columns is capped to 200x${tall.rows} (${tall.text.length} chars, ${tallMs.toFixed(1)} ms)`);
+    check(tl[0][0] === '@' && tl[399][0] === ' ', 'ascii: capped tall image still runs dark (top) -> light (bottom)');
+    const just = ascii(cv, rgbaImage(100, 800, () => [128, 128, 128]), { columns: 100 });
+    check(just.rows === 400, 'ascii: 100x800 at 100 columns gives exactly 400 rows (at the cap, not over it)');
     const clear = ascii(cv, rgbaImage(200, 100, () => [0, 0, 0, 0]), { columns: 40 });
     check(/^[ \n]+$/.test(clear.text), 'ascii: transparent pixels read as light (spaces), not black');
   }
