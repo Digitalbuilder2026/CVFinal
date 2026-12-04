@@ -61,6 +61,10 @@ This runs the orchestrator as the main session, so it can spawn the experts list
 5. IndexedDB `pixel-ascii-studio` v1 (`projects`, `renders`, `settings`). Always set `onversionchange → close()`. Never `await` other work inside a transaction.
 6. Netlify: `publish = "public"`, an empty build command, `immutable` caching only for `/vendor/*`.
 7. Every wait has a timeout and a visible message.
+8. CSP: `script-src 'self' blob: 'unsafe-eval'`. OpenCV.js 4.13 needs `'unsafe-eval'` (`'wasm-unsafe-eval'` alone fails), and inline `<script>` is blocked, so all JS lives in files.
+
+## Agent knowledge
+Each agent has `knowledge/<agent-name>/docs/` (notes from the official docs, with source links) and `examples/` (small worked examples that are tested). Every agent file has a **Before you answer** section: read the whole folder first and prefer it over memory. See `knowledge/README.md`.
 
 ## Docs
 - `docs/01-opencv-js-functions-and-loading.md`: OpenCV.js
@@ -71,5 +75,6 @@ This runs the orchestrator as the main session, so it can spawn the experts list
 - `docs/expert-roster.md`: the team and the skills matrix
 
 ## Checks
-- `python3 scripts/validate_agents.py` validates the agent and skill frontmatter, the `skills:` wiring, Agent-tool access, and the match with the roster. Run it after any change in `.claude/`.
+- `node scripts/run_knowledge_examples.js` runs every knowledge example (needs `OPENCV_JS`, `OPENCV_GZ`, Playwright). Run it after any change in `knowledge/`.
+- `python3 scripts/validate_agents.py` validates the agent and skill frontmatter, the `skills:` wiring, Agent-tool access, the match with the roster, and each agent's "Before you answer" section and knowledge folder. Run it after any change in `.claude/`.
 - `claude plugin validate .claude/agents` and `claude plugin validate .claude/skills` check the official formats.

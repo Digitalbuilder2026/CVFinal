@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Example 02: slider + output + debounce + one job at a time</title>
+<style>
+  body { font: 17px/22px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; margin: 24px; }
+  input[type=range] { inline-size: 280px; min-block-size: 44px; } /* 44px touch target */
+</style>
+<label for="blocks">Block width</label>
+<input id="blocks" type="range" min="16" max="256" step="1" value="64" aria-describedby="status">
+<output id="blocks-out" for="blocks">64</output>
+<p id="status" role="status" aria-live="polite">Ready.</p>
+<script type="module">
+// References (MDN):
+//  <input type="range">  https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range
+//  <output>              https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/output
+//  ARIA status role      https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role
+const slider = document.getElementById('blocks');
+const out = document.getElementById('blocks-out');
+const status = document.getElementById('status');
+window.__jobs = []; window.__busy = false;
+
+// Stand-in for worker-client.run(): takes 120 ms.
+const runJob = (value) => new Promise((r) => { window.__jobs.push(value); setTimeout(r, 120); });
+
+let pending = null;   // newest value waiting to run (older ones are dropped)
+let timer = null;
+async function pump() {
+  if (window.__busy || pending === null) return;
+  const value = pending; pending = null; window.__busy = true;
+  status.textContent = 'Processing…';
+  try { await runJob(value); status.textContent = `Updated: block width ${value}`; }
+  catch (err) { status.textContent = `Couldn't update: ${err.message}`; }
+  finally { window.__busy = false; pump(); } // run the newest queued value, if any
+}
+
+slider.addEventListener('input', () => {
+  out.value = slider.value;              // instant feedback for the number
+  clearTimeout(timer);                   // debounce the expensive work
+  timer = setTimeout(() => { pending = Number(slider.value); pump(); }, 150);
+});
+</script>
+</html>

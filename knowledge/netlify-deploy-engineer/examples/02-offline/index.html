@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Example 02: offline with a service worker</title>
+<p id="msg">Hello from the cache (if you are offline) or the network.</p>
+<p id="sw" role="status" aria-live="polite"></p>
+<script>
+// Using Service Workers: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    navigator.serviceWorker.ready.then(() => { document.getElementById('sw').textContent = 'Ready to work offline.'; });
+    reg.addEventListener('updatefound', () => {
+      const next = reg.installing;
+      next.addEventListener('statechange', () => {
+        if (next.state === 'installed' && navigator.serviceWorker.controller) {
+          // Ask, don't swap silently: the user clicks Reload, then we tell the waiting worker to take over.
+          document.getElementById('sw').textContent = 'Update available. Reload to update.';
+        }
+      });
+    });
+  }).catch((err) => { document.getElementById('sw').textContent = `Offline mode unavailable: ${err.message}`; });
+}
+</script>

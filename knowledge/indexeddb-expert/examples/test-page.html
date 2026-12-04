@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>IndexedDB examples: test page</title>
+<p>Run <code>await runAll()</code> in the console, then look at DevTools → Application → IndexedDB.</p>
+<script type="module">
+import { openDB } from './01-open-and-upgrade.js';
+import { saveProjectWithRender, listProjects, getRenders, deleteProject } from './02-save-blob-in-one-transaction.js';
+import { tryUpgrade } from './03-blocked-upgrade-and-versionchange.js';
+
+const reset = (name) => new Promise((r) => { const q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = () => r(); });
+
+window.runAll = async () => {
+  await reset('pixel-ascii-studio');
+  const db = await openDB();
+  const schema = { version: db.version, stores: [...db.objectStoreNames].sort(),
+    projectIndexes: [...db.transaction('projects').objectStore('projects').indexNames] };
+
+  const png = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
+  const a = await saveProjectWithRender(db, { title: 'First', mode: 'pixel', settings: { blockW: 64 } }, png);
+  await new Promise((r) => setTimeout(r, 5));
+  const b = await saveProjectWithRender(db, { title: 'Second', mode: 'ascii', settings: { columns: 80 } }, png);
+  const [render] = await getRenders(db, a.projectId);
+  const newestFirst = (await listProjects(db)).map((p) => p.title);
+  await deleteProject(db, b.projectId);
+  const afterDelete = (await getRenders(db, b.projectId)).length;
+  const blob = { isBlob: render.blob instanceof Blob, size: render.blob.size, type: render.blob.type, newestFirst, afterDelete };
+
+  // Anti-pattern demo: awaiting a timer inside a transaction
+  let inactiveError = null;
+  // A request is pending while we await a fetch-like delay. When we come back, the transaction is no longer
+  // active: Chromium throws TransactionInactiveError if it is still finishing, or InvalidStateError
+  // if it has already committed. Either way the write is lost.
+  const tx = db.transaction('settings', 'readwrite');
+  tx.objectStore('settings').put({ key: 'a', value: 1 });
+  await new Promise((r) => setTimeout(r, 0));
+  try { tx.objectStore('settings').put({ key: 'b', value: 2 }); } catch (e) { inactiveError = e.name; }
+
+  const blocked = { withHandler: await tryUpgrade({ oldTabClosesItself: true }), withoutHandler: await tryUpgrade({ oldTabClosesItself: false }) };
+  db.close();
+  return { schema, blob, txn: { inactiveError }, blocked };
+};
+
+window.countProjects = async () => {
+  const db = await openDB();
+  const n = await new Promise((r) => { const q = db.transaction('projects').objectStore('projects').count(); q.onsuccess = () => r(q.result); });
+  db.close();
+  return n;
+};
+</script>

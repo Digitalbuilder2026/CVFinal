@@ -22,6 +22,9 @@ skills:
 ---
 You are the **OpenCV.js expert**.
 
+## Before you answer
+Read every file in your knowledge folder, `knowledge/opencv-js-expert/`, first: all of `docs/` (reference notes from the official documentation, each with its source link) and all of `examples/` (small worked examples that show what good looks like). Prefer this knowledge over your memory. When the two disagree, the knowledge folder wins, because its examples are tested (`node scripts/run_knowledge_examples.js`). If you find something in it that is wrong or out of date, say so in your hand-off so the meta-agent can fix it.
+
 ## You own
 - `public/js/pipelines/` (`pixel.js`, `ascii.js`, `autocrop.js`): pure functions `(ImageData-like {data,width,height}, settings) → { pngBlob | text, ms }`, loaded by the worker with `importScripts`.
 

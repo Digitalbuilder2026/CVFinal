@@ -1,0 +1,62 @@
+/* Example 01: design tokens as CSS custom properties, light + dark from one set of names.
+ * Grounded in Apple HIG:
+ *  - Color: "Ensure that your app's colors work well in both light and dark appearances" and use
+ *    semantic (dynamic) colors.  https://developer.apple.com/design/human-interface-guidelines/color
+ *  - Dark Mode: "Ensure that your app looks good in both appearances."
+ *    https://developer.apple.com/design/human-interface-guidelines/dark-mode
+ *  - Typography: system font, body text 17 pt on iOS.  https://developer.apple.com/design/human-interface-guidelines/typography
+ *  - Layout / Buttons: minimum hit target 44x44 pt.  https://developer.apple.com/design/human-interface-guidelines/buttons
+ * The app consumes ONLY these variables (never raw hex values) so light/dark and accessibility tweaks stay in one place.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* spacing: 8-pt grid with a 4-pt half step */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+
+  /* shape: concentric radii (inner radius = outer radius - padding) */
+  --radius-panel: 24px; --radius-control: 12px; --radius-pill: 999px;
+  --hit-target: 44px;
+
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-large-title: 700 34px/41px var(--font-ui);
+  --text-title: 600 22px/28px var(--font-ui);
+  --text-body: 400 17px/22px var(--font-ui);
+  --text-footnote: 400 13px/18px var(--font-ui);
+
+  /* semantic colors: light */
+  --color-bg: #f2f2f7;
+  --color-text: #1c1c1e;
+  --color-text-2: #48484d;          /* secondary label, dark enough for 4.5:1 on glass over ANY backdrop */
+  --color-accent: #004ea8;          /* text-safe accent: 4.5:1 on light glass even over black content */
+  --color-on-accent: #ffffff;
+  --color-danger: #c4271c;
+
+  /* glass (chrome layer only, never over the artwork) */
+  --glass-bg: rgb(255 255 255 / 0.78);   /* tested: lower opacity fails contrast over dark content */
+  --glass-border: rgb(255 255 255 / 0.65);
+  --glass-highlight: rgb(255 255 255 / 0.55);
+  --glass-blur: 24px;
+  --glass-saturate: 180%;
+  --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.12);
+
+  /* motion */
+  --motion-fast: 150ms; --motion-base: 250ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-text: #f5f5f7;
+    --color-text-2: #c7c7cc;
+    --color-accent: #79b8ff;
+    --color-on-accent: #000000;
+    --color-danger: #ff6961;
+    --glass-bg: rgb(28 28 30 / 0.82);
+    --glass-border: rgb(255 255 255 / 0.14);
+    --glass-highlight: rgb(255 255 255 / 0.10);
+    --shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+  }
+}

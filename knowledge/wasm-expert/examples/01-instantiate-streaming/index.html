@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Example 01: instantiateStreaming + application/wasm</title>
+<p id="out">Loading…</p>
+<script type="module">
+// Official: instantiateStreaming is "the most efficient, optimized way to load Wasm code",
+// but the response MUST be served as application/wasm or the promise rejects with a TypeError.
+// https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/instantiateStreaming_static
+async function loadWasm(url) {
+  try {
+    const { instance } = await WebAssembly.instantiateStreaming(fetch(url));
+    return { instance, via: 'streaming' };
+  } catch (err) {
+    if (!(err instanceof TypeError)) throw err;
+    // Fallback from MDN "Loading and running WebAssembly code": arrayBuffer() + instantiate().
+    console.warn(`instantiateStreaming failed (${err.message}); is ${url} served as application/wasm?`);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
+    const { instance } = await WebAssembly.instantiate(await res.arrayBuffer());
+    return { instance, via: 'arrayBuffer' };
+  }
+}
+
+const url = new URLSearchParams(location.search).get('wasm') || 'sum.wasm';
+const { instance, via } = await loadWasm(url);
+const { memory, sum } = instance.exports;
+const bytes = new Uint8Array(memory.buffer, 0, 4); // JS writes into Wasm linear memory...
+bytes.set([10, 20, 30, 40]);
+const result = sum(0, 4);                           // ...and Wasm reads it.
+document.getElementById('out').textContent = `sum=${result} via=${via}`;
+window.__result = { result, via };
+</script>

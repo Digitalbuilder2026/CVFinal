@@ -98,6 +98,20 @@ for f in sorted(AGENTS.glob("*.md")):
     else:
         errors.append(f"{f}: agent `{name}` is not in docs/expert-roster.md")
 
+    # Knowledge folder: every agent reads knowledge/<name>/ first (docs/ + examples/).
+    body = f.read_text(encoding="utf-8")
+    if "## Before you answer" not in body or f"knowledge/{name}/" not in body:
+        errors.append(f"{f}: needs a `## Before you answer` section pointing at knowledge/{name}/")
+    kdir = ROOT / "knowledge" / str(name)
+    for sub in ("docs", "examples"):
+        if not (kdir / sub).is_dir() or not any((kdir / sub).iterdir()):
+            errors.append(f"{f}: knowledge/{name}/{sub}/ is missing or empty")
+    docs_dir = kdir / "docs"
+    if docs_dir.is_dir():
+        for note in sorted(docs_dir.glob("*.md")):
+            if "http" not in note.read_text(encoding="utf-8"):
+                errors.append(f"{note}: reference note has no source link")
+
 for missing in sorted(set(roster) - seen):
     errors.append(f"roster agent `{missing}` has no file in .claude/agents/")
 unused = skill_names - {s for f in AGENTS.glob('*.md') for s in (frontmatter(f).get('skills') or [])}

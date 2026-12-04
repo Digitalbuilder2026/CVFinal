@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 02: Liquid Glass control panel (tokens + fallbacks + contrast check)</title>
+<link rel="stylesheet" href="01-tokens.css">
+<style>
+  /* HIG Materials: "Don't use Liquid Glass in the content layer." Glass is for the controls that float
+     ABOVE the content; the artwork itself stays crisp. https://developer.apple.com/design/human-interface-guidelines/materials */
+  body { margin: 0; min-block-size: 100vh; font: var(--text-body); color: var(--color-text);
+         background: var(--color-bg); display: grid; place-items: center; }
+  .content { position: fixed; inset: 0; z-index: -1;
+             background: linear-gradient(135deg, #ff9f0a 0%, #bf5af2 50%, #0a84ff 100%); }
+  .art { inline-size: 256px; image-rendering: pixelated; border-radius: var(--radius-control); }
+  .glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--glass-highlight);
+    padding: var(--space-6); display: grid; gap: var(--space-4); inline-size: min(360px, 90vw);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: color-mix(in srgb, var(--color-bg) 94%, transparent); }
+  }
+  @media (prefers-reduced-transparency: reduce) { .glass { background: var(--color-bg); backdrop-filter: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  h1 { font: var(--text-title); margin: 0; }
+  .hint { font: var(--text-footnote); color: var(--color-text-2); margin: 0; }
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; gap: 2px;
+               border-radius: var(--radius-control); background: rgb(120 120 128 / 0.16); }
+  .segmented label { min-block-size: var(--hit-target); display: grid; place-items: center;
+                     border-radius: calc(var(--radius-control) - 2px); cursor: pointer;
+                     transition: background var(--motion-fast) var(--ease-out); }
+  .segmented input { position: absolute; opacity: 0; }
+  .segmented input:checked + span { font-weight: 600; }
+  .segmented label:has(input:checked) { background: var(--glass-highlight); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+  .segmented label:has(input:focus-visible), button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  button.primary { min-block-size: var(--hit-target); border: 0; border-radius: var(--radius-pill);
+                   font: 600 17px/22px var(--font-ui); background: var(--color-accent); color: var(--color-on-accent); }
+  .link { color: var(--color-accent); }
+</style>
+<div class="content" aria-hidden="true"></div>
+<main class="glass" aria-labelledby="title">
+  <h1 id="title">Pixel Studio</h1>
+  <p class="hint">Your photo never leaves this device.</p>
+  <fieldset class="segmented" style="border:0;margin:0">
+    <legend class="hint" style="padding:0">Style</legend>
+    <label><input type="radio" name="mode" value="pixel" checked><span>Pixel</span></label>
+    <label><input type="radio" name="mode" value="ascii"><span>ASCII</span></label>
+  </fieldset>
+  <button class="primary">Convert</button>
+  <a class="link" href="#help">How it works</a>
+</main>
+<script>
+// WCAG 2.x contrast check of the tokens, measured on the glass composited over the worst backdrop
+// color in the content layer (the glass blurs content, so test each gradient stop as a solid color).
+function parse(c) { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; }
+function over(top, bottom) { const a = top.a; return { r: top.r * a + bottom.r * (1 - a), g: top.g * a + bottom.g * (1 - a), b: top.b * a + bottom.b * (1 - a), a: 1 }; }
+function lum({ r, g, b }) { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }
+function ratio(a, b) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }
+function color(prop) { const el = document.createElement('i'); el.style.color = `var(${prop})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return parse(c); }
+window.checkContrast = () => {
+  const backdrops = ['rgb(255,159,10)', 'rgb(191,90,242)', 'rgb(10,132,255)', 'rgb(255,255,255)', 'rgb(0,0,0)'].map(parse);
+  const glass = color('--glass-bg');
+  const worst = (fg) => Math.min(...backdrops.map((b) => ratio(fg, over(glass, b))));
+  return [
+    { name: 'text on glass', ratio: +worst(color('--color-text')).toFixed(2), min: 4.5 },
+    { name: 'secondary text on glass', ratio: +worst(color('--color-text-2')).toFixed(2), min: 4.5 },
+    { name: 'accent link on glass', ratio: +worst(color('--color-accent')).toFixed(2), min: 4.5 },
+    { name: 'button label on accent', ratio: +ratio(color('--color-on-accent'), color('--color-accent')).toFixed(2), min: 4.5 },
+  ];
+};
+</script>
+</html>

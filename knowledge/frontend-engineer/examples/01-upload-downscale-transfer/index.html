@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 01: upload → downscale → transfer to worker → PNG Blob</title>
+<style>
+  body { font: 17px/22px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; margin: 24px; }
+  .stage { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .stage { grid-template-columns: 1fr 1fr; } }
+  img { max-inline-size: 100%; block-size: auto; }
+  #result { image-rendering: pixelated; } /* keep hard pixel edges when the browser scales it */
+</style>
+<label for="file">Choose a photo</label>
+<input id="file" type="file" accept="image/*">
+<p id="status" role="status" aria-live="polite">Choose a photo to start.</p>
+<div class="stage">
+  <img id="original" alt="Original photo" hidden>
+  <img id="result" alt="" hidden>
+</div>
+<script type="module">
+// References (MDN):
+//  createImageBitmap  https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap
+//  OffscreenCanvas.convertToBlob  https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/convertToBlob
+//  Worker.postMessage + transfer  https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage
+//  Transferable objects  https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects
+const MAX_SIDE = 2048;
+const worker = new Worker('worker.js');
+const $ = (id) => document.getElementById(id);
+const urls = new Map(); // revoke old object URLs so memory doesn't pile up
+
+function show(img, blob) {
+  if (urls.has(img)) URL.revokeObjectURL(urls.get(img));
+  const url = URL.createObjectURL(blob);
+  urls.set(img, url); img.src = url; img.hidden = false;
+}
+
+async function toImageData(file) {
+  const bmp = await createImageBitmap(file); // decodes off the main thread where supported
+  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = new OffscreenCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close(); // free the decoded bitmap right away
+  return ctx.getImageData(0, 0, w, h);
+}
+
+function process(imageData) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Processing timed out')), 20000);
+    worker.onmessage = (e) => { clearTimeout(timer); e.data.ok ? resolve(e.data.result) : reject(new Error(e.data.error)); };
+    worker.onerror = (e) => { clearTimeout(timer); reject(new Error(e.message)); };
+    const buf = imageData.data.buffer;
+    worker.postMessage({ width: imageData.width, height: imageData.height, buf }, [buf]); // transfer, no copy
+  });
+}
+
+$('file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $('status').textContent = 'Processing…';
+  try {
+    show($('original'), file);
+    const imageData = await toImageData(file);
+    const { width, height } = imageData;
+    const t0 = performance.now();
+    const pending = process(imageData);
+    const detachedAfterSend = imageData.data.buffer.byteLength === 0;
+    const { blob, ms } = await pending;
+    show($('result'), blob);
+    $('result').alt = `Processed version, ${width} by ${height} pixels`;
+    $('status').textContent = `Done: worker ${ms.toFixed(0)} ms · total ${(performance.now() - t0).toFixed(0)} ms`;
+    window.__last = { width, height, detachedAfterSend, blobType: blob.type, blobSize: blob.size };
+  } catch (err) {
+    $('status').textContent = `Couldn't process this photo: ${err.message}. Try another file.`;
+  }
+});
+</script>
+</html>

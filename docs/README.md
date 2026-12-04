@@ -30,6 +30,7 @@ The team is implemented as Claude Code subagents in `.claude/agents/`, with proj
 5. **IndexedDB `pixel-ascii-studio` v1**: stores `projects`, `renders`, `settings`. Store Blobs, never Mats or base64. Attach `onversionchange → db.close()` on every connection, and never `await` other work inside a transaction.
 6. **Netlify:** `publish = "public"`, empty build command, `immutable` caching only for the versioned file in `/vendor/*`.
 7. **Every wait has a timeout and a visible message**: OpenCV load, worker jobs, DB open. No endless spinners.
+8. **CSP: `script-src 'self' blob: 'unsafe-eval'`.** OpenCV.js 4.13's embind glue calls `new Function(...)`, so `'wasm-unsafe-eval'` alone makes the worker fail. No inline `<script>`: all JS lives in files (verified by `node scripts/run_knowledge_examples.js csp`).
 
 ## Facts verified hands-on (headless Chromium 158, OpenCV.js 4.13.0)
 

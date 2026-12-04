@@ -28,7 +28,7 @@ The browser revalidates on every visit; the CDN keeps the file until the next de
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
-    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'"
 [[headers]]
   for = "/wasm/*"
   [headers.values]
@@ -38,4 +38,5 @@ The browser revalidates on every visit; the CDN keeps the file until the next de
 Rules:
 - Use long `max-age` **only** for files with the version in their name. A new OpenCV version gets a new filename.
 - `Content-Encoding` can't be set via Netlify custom headers. That's why we gunzip in the browser.
-- The CSP must allow `blob:` (worker and `importScripts` of the blob URL) and `'wasm-unsafe-eval'` (Wasm compilation). Test it in the browser before shipping.
+- The CSP must allow `blob:` (worker and `importScripts` of the blob URL) and `'unsafe-eval'`. `'wasm-unsafe-eval'` alone is **not** enough: OpenCV.js 4.13's embind glue calls `new Function(...)`, so the worker fails to start (verified: `node scripts/run_knowledge_examples.js csp`).
+- `script-src 'self'` blocks inline `<script>` blocks: put all page JS in files.
