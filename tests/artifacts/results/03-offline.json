@@ -1,0 +1,62 @@
+[
+ {
+  "id": "H10.cache",
+  "desc": "exactly one versioned cache, precache includes the engine",
+  "pass": true,
+  "evidence": "{\"keys\":[\"pixel-studio-v2\"],\"n\":15,\"engine\":true}"
+ },
+ {
+  "id": "H10.sw",
+  "desc": "sw.js served with Cache-Control: no-cache",
+  "pass": true,
+  "evidence": "no-cache"
+ },
+ {
+  "id": "A6.sanity",
+  "desc": "network really is off (uncached fetch fails)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A6.ready",
+  "desc": "offline reload: app reaches ready, engine loads from cache",
+  "pass": true,
+  "evidence": "Offline. Everything still works."
+ },
+ {
+  "id": "A6.render",
+  "desc": "offline: portrait renders to pixel art with timing",
+  "pass": true,
+  "evidence": "Processed in 63 ms · 609 × 800 px · 16 colours · total 64 ms"
+ },
+ {
+  "id": "A6.ascii",
+  "desc": "offline: ASCII renders too",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A6.save",
+  "desc": "offline: save to IndexedDB works",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A6.pages",
+  "desc": "offline: how-it-works.html served from cache",
+  "pass": true,
+  "evidence": "200"
+ },
+ {
+  "id": "A6.pages",
+  "desc": "offline: resources.html served from cache",
+  "pass": true,
+  "evidence": "200"
+ },
+ {
+  "id": "A6.console",
+  "desc": "no console errors/warnings offline",
+  "pass": true,
+  "evidence": " failedRequests=http://127.0.0.1:36122/__not-cached-1796402699086 net::ERR_FAILED"
+ }
+]

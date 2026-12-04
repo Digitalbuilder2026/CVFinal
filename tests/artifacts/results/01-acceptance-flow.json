@@ -1,0 +1,380 @@
+[
+ {
+  "id": "A1.pre",
+  "desc": "fixtures found (>= 3 incl. user portrait, one > 2048 px, one with alpha)",
+  "pass": true,
+  "evidence": "photo-landscape-3000x2000.jpg, transparent-logo.png, user-sample-portrait.webp"
+ },
+ {
+  "id": "A1",
+  "desc": "[photo-landscape-3000x2000.jpg] pixel PNG shown (blob:, natural width > 0)",
+  "pass": true,
+  "evidence": "{\"hidden\":false,\"src\":\"blob:\",\"w\":2048,\"alt\":\"Pixel art version, 256 by 171 blocks, 16 colours\"}"
+ },
+ {
+  "id": "A4",
+  "desc": "[photo-landscape-3000x2000.jpg] timing line visible with ms",
+  "pass": true,
+  "evidence": "Processed in 141 ms · 2048 × 1365 px · 16 colours · total 144 ms"
+ },
+ {
+  "id": "A11.alt",
+  "desc": "[photo-landscape-3000x2000.jpg] result image has descriptive alt",
+  "pass": true,
+  "evidence": "Pixel art version, 256 by 171 blocks, 16 colours"
+ },
+ {
+  "id": "H5.cap",
+  "desc": "[photo-landscape-3000x2000.jpg] worker input <= 2048 px (max side 2048) and buffer = w*h*4",
+  "pass": true,
+  "evidence": "{\"op\":\"pixel\",\"width\":2048,\"height\":1365,\"bytes\":11182080}"
+ },
+ {
+  "id": "H5.note",
+  "desc": "[photo-landscape-3000x2000.jpg] downscale note visible",
+  "pass": true,
+  "evidence": "Photo: 3000 × 2000 px | Resized to 2048 px on the long side to keep things fast."
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[photo-landscape-3000x2000.jpg] changing pixel-size=4 re-renders",
+  "pass": true,
+  "evidence": "Processed in 188 ms · 2048 × 1365 px · 16 colours · total 188 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[photo-landscape-3000x2000.jpg] changing colors=5 re-renders",
+  "pass": true,
+  "evidence": "Processed in 118 ms · 2048 × 1365 px · 5 colours · total 119 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[photo-landscape-3000x2000.jpg] changing outline=true re-renders",
+  "pass": true,
+  "evidence": "Processed in 134 ms · 2048 × 1365 px · 5 colours · total 134 ms"
+ },
+ {
+  "id": "A2.label",
+  "desc": "[photo-landscape-3000x2000.jpg] output label tracks the slider",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A1.ascii",
+  "desc": "[photo-landscape-3000x2000.jpg] ASCII <pre> role=region + aria-label, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 33 rows; 33 lines"
+ },
+ {
+  "id": "H9.ascii",
+  "desc": "[photo-landscape-3000x2000.jpg] ASCII columns <= 200 and rows <= 400",
+  "pass": true,
+  "evidence": "100 cols x 33 rows"
+ },
+ {
+  "id": "A3",
+  "desc": "[photo-landscape-3000x2000.jpg] reload: library shows project with its 2 renders",
+  "pass": true,
+  "evidence": "4 Dec 2026 · 2 renders"
+ },
+ {
+  "id": "A3.reopen",
+  "desc": "[photo-landscape-3000x2000.jpg] reopen restores last render mode (ascii)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A5.txt",
+  "desc": "[photo-landscape-3000x2000.jpg] .txt download non-empty",
+  "pass": true,
+  "evidence": "photo-landscape-3000x2000-ascii.txt 3332 B"
+ },
+ {
+  "id": "A5.png",
+  "desc": "[photo-landscape-3000x2000.jpg] .png download is a real PNG",
+  "pass": true,
+  "evidence": "photo-landscape-3000x2000-pixel.png 69275 B"
+ },
+ {
+  "id": "A11.dlg",
+  "desc": "[photo-landscape-3000x2000.jpg] delete dialog opens with focus on Cancel",
+  "pass": true,
+  "evidence": "delete-cancel"
+ },
+ {
+  "id": "A3.cancel",
+  "desc": "[photo-landscape-3000x2000.jpg] Cancel keeps the project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A3.delete",
+  "desc": "[photo-landscape-3000x2000.jpg] confirmed delete removes project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A1",
+  "desc": "[transparent-logo.png] pixel PNG shown (blob:, natural width > 0)",
+  "pass": true,
+  "evidence": "{\"hidden\":false,\"src\":\"blob:\",\"w\":800,\"alt\":\"Pixel art version, 200 by 150 blocks, 5 colours\"}"
+ },
+ {
+  "id": "A4",
+  "desc": "[transparent-logo.png] timing line visible with ms",
+  "pass": true,
+  "evidence": "Processed in 62 ms · 800 × 600 px · 5 colours · total 63 ms"
+ },
+ {
+  "id": "A11.alt",
+  "desc": "[transparent-logo.png] result image has descriptive alt",
+  "pass": true,
+  "evidence": "Pixel art version, 200 by 150 blocks, 5 colours"
+ },
+ {
+  "id": "H5.cap",
+  "desc": "[transparent-logo.png] worker input <= 2048 px (max side 800) and buffer = w*h*4",
+  "pass": true,
+  "evidence": "{\"op\":\"pixel\",\"width\":800,\"height\":600,\"bytes\":1920000}"
+ },
+ {
+  "id": "H5.note",
+  "desc": "[transparent-logo.png] no downscale note for small photo",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[transparent-logo.png] changing pixel-size=4 re-renders",
+  "pass": true,
+  "evidence": "Processed in 18 ms · 800 × 600 px · 5 colours · total 19 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[transparent-logo.png] changing colors=5 re-renders",
+  "pass": true,
+  "evidence": "Processed in 21 ms · 800 × 600 px · 5 colours · total 21 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[transparent-logo.png] changing outline=true re-renders",
+  "pass": true,
+  "evidence": "Processed in 23 ms · 800 × 600 px · 5 colours · total 24 ms"
+ },
+ {
+  "id": "A2.label",
+  "desc": "[transparent-logo.png] output label tracks the slider",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A1.ascii",
+  "desc": "[transparent-logo.png] ASCII <pre> role=region + aria-label, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 38 rows; 38 lines"
+ },
+ {
+  "id": "H9.ascii",
+  "desc": "[transparent-logo.png] ASCII columns <= 200 and rows <= 400",
+  "pass": true,
+  "evidence": "100 cols x 38 rows"
+ },
+ {
+  "id": "A3",
+  "desc": "[transparent-logo.png] reload: library shows project with its 2 renders",
+  "pass": true,
+  "evidence": "4 Dec 2026 · 2 renders"
+ },
+ {
+  "id": "A3.reopen",
+  "desc": "[transparent-logo.png] reopen restores last render mode (ascii)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A5.txt",
+  "desc": "[transparent-logo.png] .txt download non-empty",
+  "pass": true,
+  "evidence": "transparent-logo-ascii.txt 3837 B"
+ },
+ {
+  "id": "A5.png",
+  "desc": "[transparent-logo.png] .png download is a real PNG",
+  "pass": true,
+  "evidence": "transparent-logo-pixel.png 13808 B"
+ },
+ {
+  "id": "A11.dlg",
+  "desc": "[transparent-logo.png] delete dialog opens with focus on Cancel",
+  "pass": true,
+  "evidence": "delete-cancel"
+ },
+ {
+  "id": "A3.cancel",
+  "desc": "[transparent-logo.png] Cancel keeps the project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A3.delete",
+  "desc": "[transparent-logo.png] confirmed delete removes project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A1",
+  "desc": "[user-sample-portrait.webp] pixel PNG shown (blob:, natural width > 0)",
+  "pass": true,
+  "evidence": "{\"hidden\":false,\"src\":\"blob:\",\"w\":609,\"alt\":\"Pixel art version, 152 by 200 blocks, 5 colours\"}"
+ },
+ {
+  "id": "A4",
+  "desc": "[user-sample-portrait.webp] timing line visible with ms",
+  "pass": true,
+  "evidence": "Processed in 61 ms · 609 × 800 px · 5 colours · total 62 ms"
+ },
+ {
+  "id": "A11.alt",
+  "desc": "[user-sample-portrait.webp] result image has descriptive alt",
+  "pass": true,
+  "evidence": "Pixel art version, 152 by 200 blocks, 5 colours"
+ },
+ {
+  "id": "H5.cap",
+  "desc": "[user-sample-portrait.webp] worker input <= 2048 px (max side 800) and buffer = w*h*4",
+  "pass": true,
+  "evidence": "{\"op\":\"pixel\",\"width\":609,\"height\":800,\"bytes\":1948800}"
+ },
+ {
+  "id": "H5.note",
+  "desc": "[user-sample-portrait.webp] no downscale note for small photo",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[user-sample-portrait.webp] changing pixel-size=4 re-renders",
+  "pass": true,
+  "evidence": "Processed in 33 ms · 609 × 800 px · 5 colours · total 33 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[user-sample-portrait.webp] changing colors=5 re-renders",
+  "pass": true,
+  "evidence": "Processed in 42 ms · 609 × 800 px · 5 colours · total 43 ms"
+ },
+ {
+  "id": "A2.rerender",
+  "desc": "[user-sample-portrait.webp] changing outline=true re-renders",
+  "pass": true,
+  "evidence": "Processed in 25 ms · 609 × 800 px · 5 colours · total 25 ms"
+ },
+ {
+  "id": "A2.label",
+  "desc": "[user-sample-portrait.webp] output label tracks the slider",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A1.ascii",
+  "desc": "[user-sample-portrait.webp] ASCII <pre> role=region + aria-label, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 66 rows; 66 lines"
+ },
+ {
+  "id": "H9.ascii",
+  "desc": "[user-sample-portrait.webp] ASCII columns <= 200 and rows <= 400",
+  "pass": true,
+  "evidence": "100 cols x 66 rows"
+ },
+ {
+  "id": "A3",
+  "desc": "[user-sample-portrait.webp] reload: library shows project with its 2 renders",
+  "pass": true,
+  "evidence": "4 Dec 2026 · 2 renders"
+ },
+ {
+  "id": "A3.reopen",
+  "desc": "[user-sample-portrait.webp] reopen restores last render mode (ascii)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A5.txt",
+  "desc": "[user-sample-portrait.webp] .txt download non-empty",
+  "pass": true,
+  "evidence": "user-sample-portrait-ascii.txt 6665 B"
+ },
+ {
+  "id": "A5.png",
+  "desc": "[user-sample-portrait.webp] .png download is a real PNG",
+  "pass": true,
+  "evidence": "user-sample-portrait-pixel.png 29579 B"
+ },
+ {
+  "id": "A11.dlg",
+  "desc": "[user-sample-portrait.webp] delete dialog opens with focus on Cancel",
+  "pass": true,
+  "evidence": "delete-cancel"
+ },
+ {
+  "id": "A3.cancel",
+  "desc": "[user-sample-portrait.webp] Cancel keeps the project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A3.delete",
+  "desc": "[user-sample-portrait.webp] confirmed delete removes project",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A8",
+  "desc": "IndexedDB pixel-ascii-studio v1 with projects, renders, settings",
+  "pass": true,
+  "evidence": "{\"version\":1,\"stores\":[\"projects\",\"renders\",\"settings\"]}"
+ },
+ {
+  "id": "A12.tall",
+  "desc": "ASCII 100x2048: rows <= 400, cols <= 200, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 400 rows; 400 rows"
+ },
+ {
+  "id": "A12.tall",
+  "desc": "ASCII 2048x100: rows <= 400, cols <= 200, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 2 rows; 2 rows"
+ },
+ {
+  "id": "A12.tall",
+  "desc": "ASCII 1x1500: rows <= 400, cols <= 200, non-empty",
+  "pass": true,
+  "evidence": "ASCII art, 100 columns by 400 rows; 400 rows"
+ },
+ {
+  "id": "A2.responsive",
+  "desc": "slider spam x20: longest main-thread task < 200 ms",
+  "pass": true,
+  "evidence": "longest task 0 ms"
+ },
+ {
+  "id": "A2.coalesce",
+  "desc": "slider spam x20 sends far fewer than 20 jobs (debounce + supersede)",
+  "pass": true,
+  "evidence": "1 jobs"
+ },
+ {
+  "id": "CONSOLE",
+  "desc": "no console errors/warnings or page errors during the flow",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "CSP",
+  "desc": "no CSP violations during the flow",
+  "pass": true,
+  "evidence": ""
+ }
+]

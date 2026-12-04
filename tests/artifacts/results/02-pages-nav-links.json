@@ -1,0 +1,116 @@
+[
+ {
+  "id": "PAGES",
+  "desc": "index.html loads with title and h1",
+  "pass": true,
+  "evidence": "Pixel Art & ASCII Art Studio / Pixel Art & ASCII Art Studio"
+ },
+ {
+  "id": "CSP",
+  "desc": "index.html: no CSP violation",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "PAGES",
+  "desc": "how-it-works.html loads with title and h1",
+  "pass": true,
+  "evidence": "How it works · Pixel Art & ASCII Art Studio / How it works"
+ },
+ {
+  "id": "CSP",
+  "desc": "how-it-works.html: no CSP violation",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "PAGES",
+  "desc": "resources.html loads with title and h1",
+  "pass": true,
+  "evidence": "Resources · Pixel Art & ASCII Art Studio / Resources"
+ },
+ {
+  "id": "CSP",
+  "desc": "resources.html: no CSP violation",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "STATIC",
+  "desc": "no third-party requests at runtime (index)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "CONSOLE",
+  "desc": "no console errors/warnings/page errors on any page",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "NAV",
+  "desc": "Studio -> How it works via header",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "NAV.current",
+  "desc": "How it works marks aria-current=page",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "NAV",
+  "desc": "How it works -> Resources via header",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "NAV",
+  "desc": "Resources -> Studio (back) via header",
+  "pass": true,
+  "evidence": "http://127.0.0.1:36122/index.html"
+ },
+ {
+  "id": "NAV.back",
+  "desc": "browser Back works",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A10",
+  "desc": "How it works states where results get noisy / edges fail",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "RES.links",
+  "desc": "all 34 external Resources hrefs are traceable to the repo",
+  "pass": true,
+  "evidence": "1 via GitHub-file exception"
+ },
+ {
+  "id": "RES.internal",
+  "desc": "internal link index.html -> 200",
+  "pass": true,
+  "evidence": "200"
+ },
+ {
+  "id": "RES.internal",
+  "desc": "internal link how-it-works.html -> 200",
+  "pass": true,
+  "evidence": "200"
+ },
+ {
+  "id": "RES.internal",
+  "desc": "internal link resources.html -> 200",
+  "pass": true,
+  "evidence": "200"
+ },
+ {
+  "id": "RES.rel",
+  "desc": "external links with target=_blank carry rel=noopener",
+  "pass": true,
+  "evidence": ""
+ }
+]
