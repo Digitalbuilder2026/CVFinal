@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resources · Pixel Art &amp; ASCII Art Studio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="content-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header glass">
+    <div class="header-row">
+      <a class="back-link" href="index.html"><span aria-hidden="true">‹</span> Back to the studio</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Studio</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="resources.html" aria-current="page">Resources</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="reading" tabindex="-1">
+    <h1 class="page-title">Resources</h1>
+    <p class="lead">The documentation and tools this project relies on.</p>
+
+    <h2>OpenCV.js docs</h2>
+    <ul class="link-list">
+      <li><a href="https://docs.opencv.org/4.13.0/d5/d10/tutorial_js_root.html" rel="noopener">OpenCV.js tutorials</a><span>Start page for the OpenCV.js 4.13.0 tutorials.</span></li>
+      <li><a href="https://docs.opencv.org/4.13.0/d0/d84/tutorial_js_usage.html" rel="noopener">Using OpenCV.js</a><span>How to load opencv.js and know when it is ready.</span></li>
+      <li><a href="https://docs.opencv.org/4.13.0/d4/da1/tutorial_js_setup.html" rel="noopener">Build OpenCV.js</a><span>How the browser build is made.</span></li>
+      <li><a href="https://docs.opencv.org/4.13.0/de/d06/tutorial_js_basic_ops.html" rel="noopener">Basic operations on images</a><span>Mats, pixels and regions.</span></li>
+      <li><a href="https://docs.opencv.org/4.13.0/dd/d6a/tutorial_js_filtering.html" rel="noopener">Smoothing images</a><span>Blur filters used before edge detection.</span></li>
+      <li><a href="https://docs.opencv.org/4.13.0/d5/daa/tutorial_js_contours_begin.html" rel="noopener">Contours</a><span>Finding shapes, used for outlines.</span></li>
+    </ul>
+
+    <h2>WebAssembly</h2>
+    <ul class="link-list">
+      <li><a href="https://webassembly.org/" rel="noopener">WebAssembly.org</a><span>The official home of the WebAssembly format.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Concepts" rel="noopener">WebAssembly concepts (MDN)</a><span>What WebAssembly is and why it is fast.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Loading_and_running" rel="noopener">Loading and running WebAssembly (MDN)</a><span>How browsers fetch and start Wasm code.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream" rel="noopener">DecompressionStream (MDN)</a><span>Used to unpack the gzipped OpenCV file.</span></li>
+    </ul>
+
+    <h2>Web Workers and browser APIs</h2>
+    <ul class="link-list">
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers" rel="noopener">Using Web Workers (MDN)</a><span>Running work on a background thread.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects" rel="noopener">Transferable objects (MDN)</a><span>Moving image buffers to the worker without copying.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap" rel="noopener">createImageBitmap (MDN)</a><span>Decoding your photo off the main thread.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas/convertToBlob" rel="noopener">OffscreenCanvas.convertToBlob (MDN)</a><span>Turning pixels into a PNG file.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers" rel="noopener">Using Service Workers (MDN)</a><span>How offline mode works.</span></li>
+    </ul>
+
+    <h2>IndexedDB and storage</h2>
+    <ul class="link-list">
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB" rel="noopener">Using IndexedDB (MDN)</a><span>How saved projects are stored in the browser.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" rel="noopener">Storage quotas and eviction (MDN)</a><span>How much the browser lets a site keep, and when it may clear it.</span></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate" rel="noopener">StorageManager.estimate (MDN)</a><span>Where the storage figures in Settings come from.</span></li>
+      <li><a href="https://developer.chrome.com/docs/devtools/storage/indexeddb" rel="noopener">View and edit IndexedDB in Chrome DevTools</a><span>How to look at saved data yourself.</span></li>
+      <li><a href="https://developer.chrome.com/docs/devtools/application" rel="noopener">Chrome DevTools Application panel</a><span>Clear site data and inspect service workers.</span></li>
+    </ul>
+
+    <h2>Netlify</h2>
+    <ul class="link-list">
+      <li><a href="https://docs.netlify.com/deploy/deploy-overview/" rel="noopener">Netlify deploy overview</a><span>How the site is published from GitHub.</span></li>
+      <li><a href="https://docs.netlify.com/manage/routing/headers/" rel="noopener">Netlify custom headers</a><span>Security and caching headers.</span></li>
+      <li><a href="https://docs.netlify.com/build/caching/caching-overview/" rel="noopener">Netlify caching overview</a><span>Why only the versioned OpenCV file is cached forever.</span></li>
+      <li><a href="https://docs.netlify.com/build/configure-builds/troubleshooting-tips/#large-files-or-sites" rel="noopener">Netlify large files</a><span>The 10 MB per-file guidance behind the gzipped OpenCV file.</span></li>
+    </ul>
+
+    <h2>Design (Apple HIG)</h2>
+    <ul class="link-list">
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/writing" rel="noopener">Writing</a><span>Plain, short interface text.</span></li>
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" rel="noopener">Accessibility</a><span>Keyboard, contrast and screen reader support.</span></li>
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/materials" rel="noopener">Materials</a><span>The glass look of the header and controls.</span></li>
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/segmented-controls" rel="noopener">Segmented controls</a><span>The Pixel | ASCII switch.</span></li>
+      <li><a href="https://developer.apple.com/design/human-interface-guidelines/sliders" rel="noopener">Sliders</a><span>How the settings sliders behave.</span></li>
+    </ul>
+
+    <h2>Testing (Playwright)</h2>
+    <ul class="link-list">
+      <li><a href="https://playwright.dev/docs/library" rel="noopener">Playwright library</a><span>Browser automation used for the tests.</span></li>
+      <li><a href="https://playwright.dev/docs/downloads" rel="noopener">Playwright downloads</a><span>Checking that exports download.</span></li>
+      <li><a href="https://playwright.dev/docs/accessibility-testing" rel="noopener">Playwright accessibility testing</a><span>Automated accessibility checks.</span></li>
+    </ul>
+
+    <h2>Project</h2>
+    <ul class="link-list">
+      <li><a href="https://github.com/Digitalbuilder2026/CVFinal" rel="noopener">GitHub repository</a><span>The full source code.</span></li>
+      <li><a href="https://github.com/Digitalbuilder2026/CVFinal/blob/main/docs/README.md" rel="noopener">The project guide</a><span>Research notes and the decisions this app follows.</span></li>
+    </ul>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Footer">
+      <a href="index.html">Back to the studio</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="resources.html">Resources</a>
+      <a href="https://github.com/Digitalbuilder2026/CVFinal" rel="noopener">GitHub repository</a>
+    </nav>
+  </footer>
+</body>
+</html>

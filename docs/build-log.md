@@ -20,3 +20,5 @@ Who did what and every hand-off, in order. Juno (orchestrator) planned the waves
 - Wren → Juno (review of Sable's ui-spec/tokens): APPROVE WITH FIXES (no must-fix). should-fix: focus not obscured by sticky header; Settings default focus; status pill error copy; stage state visuals. nits: Reset order, live-region stacking, others accepted.
 - Juno → Sable: apply fixes 1,2,3,4,6,7 to ui-spec. Juno → Theo: same fixes for implementation (sent directly to avoid rework).
 - Sable → Juno: ui-spec updated for Wren's fixes 1,2,3,4,6,7 (tokens unchanged). Accepted; design spec closed.
+- Usage limit paused Theo (mid-build) and Rook (mid-review of Iris). After reset: Juno → Theo: resume, finish the review fixes and the local check. Juno → Rook: resume the read-only review of Iris's pipelines and apply the worker load-timeout fix (from Iris's finding 2).
+- Juno → Quill (in parallel): retro to align the knowledge and skills with contract v1.1 and the verified decisions (indexeddb schema, pixelSize, style-src 'self', /*.wasm, Wren's control names, wasm example 03 client, web-workers skill v1.1).

@@ -35,12 +35,24 @@ function withTimeout(promise, ms, message) {
  */
 async function loadOpenCV(url, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
-  const res = await withTimeout(fetch(url), timeoutMs, `Timed out downloading ${url}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`); // H3
-  let bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) { // gzip magic: unpack in the browser (Netlify cannot set Content-Encoding)
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  // Download, body read and gunzip all share one deadline, so a stalled body or stream still ends in `fatal`.
+  const controller = new AbortController();
+  const download = (async () => {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`); // H3
+    let raw = new Uint8Array(await res.arrayBuffer());
+    if (raw[0] === 0x1f && raw[1] === 0x8b) { // gzip magic: unpack in the browser (Netlify cannot set Content-Encoding)
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+      raw = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    return raw;
+  })();
+  let bytes;
+  try {
+    bytes = await withTimeout(download, timeoutMs, `Timed out downloading or unpacking ${url}`);
+  } catch (err) {
+    controller.abort(); // stop a stalled download in the background
+    throw err;
   }
   const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
   bytes = null; // let the 11 MB source be collected

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · Pixel Art &amp; ASCII Art Studio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="content-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header glass">
+    <div class="header-row">
+      <a class="back-link" href="index.html"><span aria-hidden="true">‹</span> Back to the studio</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Studio</a>
+        <a href="how-it-works.html" aria-current="page">How it works</a>
+        <a href="resources.html">Resources</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="reading" tabindex="-1">
+    <h1 class="page-title">How it works</h1>
+    <p class="lead">Everything happens on your device. Your photos never leave it.</p>
+
+    <h2>OpenCV.js</h2>
+    <p><strong>OpenCV</strong> is a computer-vision toolkit. <strong>OpenCV.js</strong> is a version packaged for the browser. It finds the colours and shapes in your photo and rebuilds them as pixel art or characters.</p>
+
+    <h2>WebAssembly</h2>
+    <p><strong>WebAssembly</strong> is a compact format that browsers run at near-native speed. OpenCV.js is compiled to it, and the code is embedded inside the <code>opencv.js</code> file. That is why the app shows times in milliseconds, not seconds.</p>
+
+    <h2>The Web Worker</h2>
+    <p>A <strong>Web Worker</strong> is a background thread. The heavy image work runs there, so sliders and buttons stay smooth while a render is in progress.</p>
+
+    <h2>IndexedDB</h2>
+    <p><strong>IndexedDB</strong> is the browser's built-in database. Saved projects, renders and settings live there. It survives a reload but is not a backup, so use Export to keep copies. Nothing is sent to any server.</p>
+    <p>To look inside, open DevTools, then Application, then IndexedDB, then <code>pixel-ascii-studio</code>. Press Refresh because the view is not live. To wipe it, use Application, then Storage, then Clear site data, or use Reset app data in Settings.</p>
+
+    <h2>Where it can struggle</h2>
+    <p>Busy photos and low light give noisy results. Try a clear, well-lit photo.</p>
+
+    <p class="page-links"><a href="index.html">Back to the studio</a> · <a href="resources.html">Resources</a></p>
+  </main>
+  <footer class="site-footer">
+    <nav aria-label="Footer">
+      <a href="index.html">Back to the studio</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="resources.html">Resources</a>
+      <a href="https://github.com/Digitalbuilder2026/CVFinal" rel="noopener">GitHub repository</a>
+    </nav>
+  </footer>
+</body>
+</html>
