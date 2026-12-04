@@ -1,0 +1,68 @@
+[
+ {
+  "id": "A7.toml",
+  "desc": "netlify.toml parses (python3 tomllib); publish=\"public\", empty build command",
+  "pass": true,
+  "evidence": "{\"publish\":\"public\",\"command\":\"\"}"
+ },
+ {
+  "id": "A7.gz",
+  "desc": "opencv-4.13.0.js.gz: HTTP 200, < 10 MB, gzip magic, no Content-Encoding",
+  "pass": true,
+  "evidence": "200 3543358 B, content-type application/gzip"
+ },
+ {
+  "id": "A7.size",
+  "desc": "gz size equals the documented 3,543,358 B",
+  "pass": true,
+  "evidence": "3543358"
+ },
+ {
+  "id": "A7.immutable",
+  "desc": "vendor file: Cache-Control matches netlify.toml and is immutable",
+  "pass": true,
+  "evidence": "public, max-age=31536000, immutable"
+ },
+ {
+  "id": "H10.sw",
+  "desc": "sw.js: Cache-Control no-cache (as in netlify.toml)",
+  "pass": true,
+  "evidence": "no-cache"
+ },
+ {
+  "id": "A7.headers",
+  "desc": "every page/asset: 200, nosniff, Referrer-Policy and CSP identical to netlify.toml; only /vendor/* is immutable",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "DEC8.csp",
+  "desc": "CSP has script-src 'self' blob: 'unsafe-eval', no 'unsafe-inline', no remote origins",
+  "pass": true,
+  "evidence": "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'unsafe-eval'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+ },
+ {
+  "id": "A7.mime",
+  "desc": "content types: js, css, html",
+  "pass": true,
+  "evidence": "{\"/js/main.js\":\"text/javascript; charset=utf-8\",\"/css/app.css\":\"text/css; charset=utf-8\",\"/index.html\":\"text/html; charset=utf-8\"}"
+ },
+ {
+  "id": "DEC8.inline",
+  "desc": "no inline script, <style>, style=\"\" or on* handlers in the 3 pages",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A7.10MB",
+  "desc": "no file in public/ is >= 10 MB; no raw opencv.js",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "SEC.traversal",
+  "desc": "path traversal returns 404",
+  "pass": true,
+  "evidence": "404"
+ }
+]

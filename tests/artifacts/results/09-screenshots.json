@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ART",
+  "desc": "pixel-result.jpg saved (206 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "210791"
+ },
+ {
+  "id": "ART",
+  "desc": "ascii-result.jpg saved (360 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "368369"
+ },
+ {
+  "id": "ART",
+  "desc": "library.jpg saved (333 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "341027"
+ },
+ {
+  "id": "ART",
+  "desc": "how-it-works.jpg saved (212 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "217413"
+ },
+ {
+  "id": "ART",
+  "desc": "resources.jpg saved (170 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "174306"
+ },
+ {
+  "id": "ART",
+  "desc": "dark-mode.jpg saved (205 KB, < 1 MB)",
+  "pass": true,
+  "evidence": "210360"
+ }
+]

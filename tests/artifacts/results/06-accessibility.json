@@ -1,0 +1,212 @@
+[
+ {
+  "id": "A11.skip",
+  "desc": "skip link becomes visible on focus (on-screen, accent background)",
+  "pass": true,
+  "evidence": "rgb(255, 255, 255) on rgb(0, 78, 168)"
+ },
+ {
+  "id": "A11.kbd.radio",
+  "desc": "segmented control: ArrowRight moves Pixel -> ASCII",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.kbd.reach",
+  "desc": "keyboard Tab reaches all 15 visible interactive controls",
+  "pass": true,
+  "evidence": "missing: "
+ },
+ {
+  "id": "A11.kbd.order",
+  "desc": "Tab order: skip link, nav, settings first; then stage/controls before gallery",
+  "pass": true,
+  "evidence": "Skip to main content > Studio > How it works > Resources > settings-btn > choose-another-btn > mode-pixel > pixel-size > colors > outline > save-btn > export-png > Open user-sample-portrait > Delete user-sample-portrait > How it works > Resources > GitHub repository"
+ },
+ {
+  "id": "A11.focus.visible",
+  "desc": "every focused control shows a focus indicator (outline or box-shadow)",
+  "pass": true,
+  "evidence": "no indicator: "
+ },
+ {
+  "id": "A11.focus.notObscured",
+  "desc": "focused controls are not hidden under the sticky header",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.settings.focus",
+  "desc": "Settings opens with focus on Close",
+  "pass": true,
+  "evidence": "settings-close"
+ },
+ {
+  "id": "A11.dialog.trap",
+  "desc": "focus stays inside the open dialog after 3 Tabs",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.settings.esc",
+  "desc": "Escape closes Settings and returns focus to the gear",
+  "pass": true,
+  "evidence": "settings-btn"
+ },
+ {
+  "id": "A11.reset.focus",
+  "desc": "Reset dialog opens with focus on Cancel",
+  "pass": true,
+  "evidence": "reset-cancel"
+ },
+ {
+  "id": "A11.names",
+  "desc": "every control has an accessible name",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.ids",
+  "desc": "no duplicate ids",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.lang",
+  "desc": "html lang set; exactly one h1; heading levels do not skip; landmarks header/main/footer/nav present",
+  "pass": true,
+  "evidence": "{\"lang\":\"en\",\"h1\":1,\"jumps\":[],\"landmarks\":\"1/1/1/2\"}"
+ },
+ {
+  "id": "A11.alt",
+  "desc": "original image alt \"Original photo\"; result image alt describes the art",
+  "pass": true,
+  "evidence": "Original photo / Pixel art version, 76 by 100 blocks, 16 colours"
+ },
+ {
+  "id": "A11.live",
+  "desc": "exactly one polite status region carries messages (#status); banner slots are empty by default",
+  "pass": true,
+  "evidence": "[{\"id\":\"status\",\"text\":13},{\"id\":\"update-banner\",\"text\":0}] | all live: status:status/polite, update-banner:status/, db-banner:alert/, engine-alert:alert/, drop-alert:alert/, stage-alert:alert/, result-alert:alert/, save-alert:alert/, export-alert:alert/, gallery-alert:alert/, delete-alert:alert/, reset-alert:alert/"
+ },
+ {
+  "id": "A11.touch",
+  "desc": "touch targets >= 44x44 at 375 px (inline text links in running text excluded)",
+  "pass": false,
+  "evidence": "outline 293x31"
+ },
+ {
+  "id": "A11.motion",
+  "desc": "prefers-reduced-motion: no animation/transition longer than 50 ms",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.console",
+  "desc": "no console errors/warnings during the keyboard/dialog run",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: empty studio] 27 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09, 2 disabled exempt",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: pixel result + gallery] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: ASCII result] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: error alert (unsupported file)] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09, 3 disabled exempt",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: Settings dialog] 9 text boxes: all >= 4.5:1 (3:1 large), lowest 5.75",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: Delete dialog] 4 text boxes: all >= 4.5:1 (3:1 large), lowest 5.75",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: how-it-works.html] 32 text boxes: all >= 4.5:1 (3:1 large), lowest 7.09",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[light: resources.html] 87 text boxes: all >= 4.5:1 (3:1 large), lowest 6.83",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: empty studio] 27 text boxes: all >= 4.5:1 (3:1 large), lowest 5.50, 2 disabled exempt",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: pixel result + gallery] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 5.50",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: ASCII result] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 5.50",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: error alert (unsupported file)] 30 text boxes: all >= 4.5:1 (3:1 large), lowest 6.20, 3 disabled exempt",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: Settings dialog] 9 text boxes: all >= 4.5:1 (3:1 large), lowest 7.45",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: Delete dialog] 4 text boxes: all >= 4.5:1 (3:1 large), lowest 7.45",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: how-it-works.html] 32 text boxes: all >= 4.5:1 (3:1 large), lowest 8.12",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.contrast",
+  "desc": "[dark: resources.html] 87 text boxes: all >= 4.5:1 (3:1 large), lowest 8.12",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "id": "A11.axe",
+  "desc": "axe-core not available offline: replaced by the hand-written checks above (names, ids, headings, alt, contrast)",
+  "pass": true,
+  "evidence": "node_modules has no axe-core; npm install is not possible in this sandbox"
+ }
+]

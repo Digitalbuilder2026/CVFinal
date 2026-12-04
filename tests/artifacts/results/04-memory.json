@@ -1,0 +1,44 @@
+[
+ {
+  "id": "A9",
+  "desc": "[portrait] heap flat after 60 further jobs (varied settings, both modes)",
+  "pass": true,
+  "evidence": "heap 134217728 -> 134217728; distinct values after warmup: 134217728; jobs total 61"
+ },
+ {
+  "id": "A9.ceiling",
+  "desc": "[portrait] heap far below the 1024 MB ceiling",
+  "pass": true,
+  "evidence": "128 MB"
+ },
+ {
+  "id": "A9.noRestart",
+  "desc": "[portrait] worker never restarted during the run",
+  "pass": true,
+  "evidence": "workers created: 1"
+ },
+ {
+  "id": "A9",
+  "desc": "[3000x2000 photo (capped to 2048)] heap flat after 40 further jobs (varied settings, both modes)",
+  "pass": true,
+  "evidence": "heap 134217728 -> 134217728; distinct values after warmup: 134217728; jobs total 41"
+ },
+ {
+  "id": "A9.ceiling",
+  "desc": "[3000x2000 photo (capped to 2048)] heap far below the 1024 MB ceiling",
+  "pass": true,
+  "evidence": "128 MB"
+ },
+ {
+  "id": "A9.noRestart",
+  "desc": "[3000x2000 photo (capped to 2048)] worker never restarted during the run",
+  "pass": true,
+  "evidence": "workers created: 1"
+ },
+ {
+  "id": "CONSOLE",
+  "desc": "no console errors/warnings",
+  "pass": true,
+  "evidence": ""
+ }
+]
