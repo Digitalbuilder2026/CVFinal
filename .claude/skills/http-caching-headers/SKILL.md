@@ -1,0 +1,41 @@
+---
+name: http-caching-headers
+description: "HTTP caching and security headers for the Netlify site (immutable for versioned /vendor, default revalidation for app code, no-cache for sw.js, nosniff, application/wasm for custom wasm). Use when editing netlify.toml headers or debugging stale files."
+metadata:
+  roster-id: "S32"
+  owner: "netlify-deploy-engineer"
+  used-by: "wasm-expert, netlify-deploy-engineer"
+---
+# HTTP caching & headers
+
+Netlify's default for static files:
+```
+Cache-Control: public, max-age=0, must-revalidate
+```
+The browser revalidates on every visit; the CDN keeps the file until the next deploy.
+
+```toml
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"   # version is in the filename
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'"
+[[headers]]
+  for = "/wasm/*"
+  [headers.values]
+    Content-Type = "application/wasm"   # only if a custom .wasm is added
+```
+
+Rules:
+- Use long `max-age` **only** for files with the version in their name. A new OpenCV version gets a new filename.
+- `Content-Encoding` can't be set via Netlify custom headers. That's why we gunzip in the browser.
+- The CSP must allow `blob:` (worker and `importScripts` of the blob URL) and `'wasm-unsafe-eval'` (Wasm compilation). Test it in the browser before shipping.

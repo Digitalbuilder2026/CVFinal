@@ -19,6 +19,8 @@ These docs are the shared context for the team of agents that will build the app
 | 05 | [05-troubleshooting-hangs-and-devtools.md](05-troubleshooting-hangs-and-devtools.md) | 10 ways the app can hang, how to prevent each, and how a user fixes them in Chrome DevTools (Application → IndexedDB, Storage → Clear site data, Service workers) | QA Tester, UI (help text) |
 | — | [expert-roster.md](expert-roster.md) | The 10-agent team (orchestrator, meta, OpenCV.js, WebAssembly, IndexedDB, Sable UI, Wren UX, front-end, QA, Netlify), one-line jobs, skills matrix showing shared skills, and phase plan | Orchestrator, meta-agent |
 
+The team is implemented as Claude Code subagents in `.claude/agents/`, with project skills in `.claude/skills/`. See `../CLAUDE.md`.
+
 ## Decisions the build team must follow
 
 1. **OpenCV.js 4.13.0, self-hosted, shipped as `public/vendor/opencv-4.13.0.js.gz` (3.54 MB).** The raw file is 10.96 MB, which is over Netlify's documented 10 MB per-file guidance. The worker gunzips it with `DecompressionStream` (doc 04 §1).
