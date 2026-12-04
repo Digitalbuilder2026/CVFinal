@@ -11,7 +11,8 @@
  *  - One transaction, no awaits: callers prepare every Blob first; inside a transaction we only
  *    issue requests (chained from request callbacks) and resolve on tx.oncomplete.
  *  - Every connection gets onversionchange -> close() the moment it opens.
- *  - Writes that hit the disk quota reject with an Error whose name is 'QuotaExceededError'.
+ *  - Error names (contract v1.1): 'TimeoutError' (open > 10 s), 'BlockedError' (open/upgrade/delete blocked by
+ *    another tab), 'QuotaExceededError' (storage full); others keep the native DOMException name.
  */
 export const DB_NAME = 'pixel-ascii-studio';
 export const DB_VERSION = 1;
@@ -38,6 +39,8 @@ let versionChangeListener = () => {};
  * @param {(e: Event) => void} fn
  */
 export function onDbVersionChange(fn) { versionChangeListener = typeof fn === 'function' ? fn : () => {}; }
+
+const named = (name, message) => { const e = new Error(message); e.name = name; return e; };
 
 /** Turn raw DOM errors into readable Errors; keeps the original name for QuotaExceededError. */
 function readable(err, what = 'saving') {
@@ -77,7 +80,7 @@ function rawOpen({ name = DB_NAME, version = DB_VERSION, timeoutMs = OPEN_TIMEOU
     let settled = false, blocked = false;
     const timer = setTimeout(() => {
       settled = true;
-      reject(new Error(blocked
+      reject(named(blocked ? 'BlockedError' : 'TimeoutError', blocked
         ? 'The library is waiting for another tab of this app. Close other tabs of this app and reload.'
         : 'Opening saved projects timed out. Reload the page; if it keeps happening, reset app data.'));
     }, timeoutMs);
@@ -307,7 +310,7 @@ export async function exportAll() {
 export async function resetAll({ timeoutMs = OPEN_TIMEOUT_MS, name = DB_NAME } = {}) {
   if (name === DB_NAME && cached) { const p = cached; cached = null; try { (await p).close(); } catch { /* not open */ } }
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Reset is waiting for another tab of this app. Close other tabs and try again.')), timeoutMs);
+    const timer = setTimeout(() => reject(named('BlockedError', 'Reset is waiting for another tab of this app. Close other tabs and try again.')), timeoutMs);
     const r = indexedDB.deleteDatabase(name);
     r.onsuccess = () => { clearTimeout(timer); resolve(); };
     r.onerror = () => { clearTimeout(timer); reject(readable(r.error, 'resetting')); };

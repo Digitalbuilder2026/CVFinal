@@ -68,7 +68,7 @@
     let hasAlpha = false;
     for (let i = 3; i < src0.length; i += 4) if (src0[i] !== 255) { hasAlpha = true; break; }
 
-    let src = null, rgb = null, small = null, samples = null, labels = null, centers = null;
+    let src = null, small = null, samples = null, labels = null, centers = null;
     let gray = null, edges = null, smallRgba = null, big = null;
     try {
       // ---- 1-2. RGBA -> RGB, shrink with INTER_AREA ----
@@ -181,7 +181,7 @@
     } catch (e) {
       throw toError(cv, e);
     } finally {
-      for (const m of [src, rgb, small, samples, labels, centers, gray, edges, smallRgba, big]) {
+      for (const m of [src, small, samples, labels, centers, gray, edges, smallRgba, big]) {
         if (m && !m.isDeleted()) m.delete();
       }
     }

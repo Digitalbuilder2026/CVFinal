@@ -52,7 +52,9 @@ const ok = (name, cond, extra) => { if (!cond) fails++; console.log(`${cond ? 'P
   r = await t(page, 'estimate'); ok('storageEstimate shape', r.usage === 'number' && r.quota === 'number', r);
 
   r = await t(page, 'openTimeout');
-  ok('openDB timeout path (blocked, readable message, ~timeout)', /Close other tabs/.test(r.msg) && r.blocked && r.ms >= 350 && r.ms < 3000, r);
+  ok('openDB timeout path (blocked, readable message, ~timeout)', /Close other tabs/.test(r.msg) && r.blocked && r.ename === 'BlockedError' && r.ms >= 350 && r.ms < 3000, r);
+
+  ok('openDB timeout without blocker is TimeoutError', r.plain === 'TimeoutError', r);
 
   r = await t(page, 'versionChange');
   ok('second-tab upgrade does not hang; old connection closed', r.upgradedQuickly && r.closedErr === 'InvalidStateError', r);

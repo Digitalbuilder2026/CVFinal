@@ -79,13 +79,16 @@ window.tests = {
     const name = 'timeout-demo';
     await db.resetAll({ name });
     const old = await raw(name, 1); // no onversionchange on purpose
-    let msg = null, blocked = false; const t0 = performance.now();
-    try { await db.openDB({ name, version: 2, timeoutMs: 400, onBlocked: () => { blocked = true; } }); } catch (e) { msg = e.message; }
+    let msg = null, ename = null, blocked = false; const t0 = performance.now();
+    try { await db.openDB({ name, version: 2, timeoutMs: 400, onBlocked: () => { blocked = true; } }); } catch (e) { msg = e.message; ename = e.name; }
     const ms = performance.now() - t0;
     old.close();
     await sleep(100);
     await db.resetAll({ name });
-    return { msg, blocked, ms: Math.round(ms) };
+    // no blocker: plain timeout name (timeoutMs 1 cannot finish)
+    let plain = null; try { await db.openDB({ name: 'tiny', version: 1, timeoutMs: 0 }); } catch (e) { plain = e.name; }
+    await db.resetAll({ name: 'tiny' });
+    return { msg, ename, plain, blocked, ms: Math.round(ms) };
   },
 
   // Second tab upgrade: our connection (from openDB) must close itself so the v2 open succeeds, then a later call reopens.
